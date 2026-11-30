@@ -119,6 +119,7 @@ namespace nvic
 
 		std::uint16_t m_VideoCounterBase{};
 		std::uint16_t m_VideoCounter{};
+		std::uint8_t m_RowCounter{};
 		std::uint8_t m_VideoMemoryLineIndex{};
 
 		std::uint16_t m_CAddress{};
@@ -127,6 +128,7 @@ namespace nvic
 		std::uint8_t m_ScreenMode{};
 
 		int m_RowAdjust{ 62 };
+		int m_RasterAdjust{};
 		int m_RasterInterruptOffset{ -1 };
 
 		friend class VICPanel;
