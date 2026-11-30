@@ -385,12 +385,13 @@ namespace nvic
 
 							signals.AddressBus = registers.BaseAddress;
 							memory.Read();
-							std::uint8_t result = registers.A - signals.DataBus;
 
 							if (overrun)
 							{
 								return true;
 							}
+
+							std::uint8_t result = registers.A - signals.DataBus;
 
 							if (registers.A >= signals.DataBus)
 								registers.Flags |= Flag_Carry;
@@ -475,12 +476,13 @@ namespace nvic
 
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
-						std::uint8_t result = registers.A - signals.DataBus;
 
 						if (overrun)
 						{
 							return true;
 						}
+
+						std::uint8_t result = registers.A - signals.DataBus;
 
 						if (registers.A >= signals.DataBus)
 							registers.Flags |= Flag_Carry;

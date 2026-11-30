@@ -16,64 +16,64 @@ namespace nvic
 			{
 				switch (signals.ExecutionCycle++)
 				{
-				case 0:
-				{
-					registers.BaseAddressHigh = 0;
-					signals.AddressBus = registers.PC++;
-					memory.Read();
-					registers.BaseAddressLow = signals.DataBus;
+					case 0:
+					{
+						registers.BaseAddressHigh = 0;
+						signals.AddressBus = registers.PC++;
+						memory.Read();
+						registers.BaseAddressLow = signals.DataBus;
 
-					return true;
-				}
+						return true;
+					}
 
-				case 1:
-				{
-					signals.AddressBus = registers.BaseAddress;
-					memory.Read();
-					registers.BaseAddressLow += registers.X;
+					case 1:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+						registers.BaseAddressLow += registers.X;
 
-					return true;
-				}
+						return true;
+					}
 
-				case 2:
-				{
-					signals.AddressBus = registers.BaseAddress;
-					memory.Read();
-					registers.InternalRegister = signals.DataBus;
+					case 2:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+						registers.InternalRegister = signals.DataBus;
 
-					return true;
-				}
+						return true;
+					}
 
-				case 3:
-				{
-					signals.AddressBus = registers.BaseAddress + 1;
-					memory.Read();
-					registers.InternalRegister += signals.DataBus << 8;
+					case 3:
+					{
+						signals.AddressBus = registers.BaseAddress + 1;
+						memory.Read();
+						registers.InternalRegister += signals.DataBus << 8;
 
-					return true;
-				}
+						return true;
+					}
 
-				case 4:
-				{
-					signals.AddressBus = registers.InternalRegister;
-					memory.Read();
-					signals.DataBus;
+					case 4:
+					{
+						signals.AddressBus = registers.InternalRegister;
+						memory.Read();
+						signals.DataBus;
 
-					registers.A = registers.A | signals.DataBus;
+						registers.A = registers.A | signals.DataBus;
 
-					if (registers.A == 0)
-						registers.Flags |= Flag_Zero;
-					else
-						registers.Flags &= ~Flag_Zero;
+						if (registers.A == 0)
+							registers.Flags |= Flag_Zero;
+						else
+							registers.Flags &= ~Flag_Zero;
 
-					if (registers.A & 0x80)
-						registers.Flags |= Flag_Negative;
-					else
-						registers.Flags &= ~Flag_Negative;
+						if (registers.A & 0x80)
+							registers.Flags |= Flag_Negative;
+						else
+							registers.Flags &= ~Flag_Negative;
 
-					signals.Executing = false;
-					return true;
-				}
+						signals.Executing = false;
+						return true;
+					}
 				}
 
 				return true;

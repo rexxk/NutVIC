@@ -109,6 +109,7 @@ namespace nvic
 		m_OpCodes[0x9A] = opcode::Op9A_TXS;
 		m_OpCodes[0x9D] = opcode::Op9D_STAabsX;
 		m_OpCodes[0xA0] = opcode::OpA0_LDY;
+		m_OpCodes[0xA1] = opcode::OpA1_LDAindX;
 		m_OpCodes[0xA2] = opcode::OpA2_LDX;
 		m_OpCodes[0xA4] = opcode::OpA4_LDYzp;
 		m_OpCodes[0xA5] = opcode::OpA5_LDAzp;
