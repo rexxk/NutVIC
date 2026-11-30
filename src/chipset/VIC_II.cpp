@@ -239,7 +239,7 @@ namespace nvic
 
 						case VIC_ScreenModeMulticolorCharacter:
 						{
-							m_CData[m_VideoMemoryLineIndex] |= ((vicControlRegister2 & 0x10) << 7) + ((color & 0x07) << 8);
+							m_CData[m_VideoMemoryLineIndex] |= ((color << 8) & 0xFFF);
 							break;
 						}
 
@@ -293,7 +293,7 @@ namespace nvic
 							for (std::uint8_t i = 0; i < 8; i++)
 							{
 								auto pixel = gData & (1 << (7 - i));
-								m_Pixels[((m_CycleCounter - 12) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixel ? ColorPalette[color] : ColorPalette[backgroundColorIndex1];
+								m_Pixels[((m_CycleCounter - 12) * 8) + i + m_RasterLine * 403] = pixel ? ColorPalette[color] : ColorPalette[backgroundColorIndex1];
 							}
 
 							break;
@@ -329,8 +329,9 @@ namespace nvic
 									if (pixelValue == 2) color = backgroundColorIndex3;
 									if (pixelValue == 3) color = (m_CData[m_VideoMemoryLineIndex] >> 8) & 0x7;
 
-									m_Pixels[((m_CycleCounter - 12) * 8) + (i * 2) + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[color];
-									m_Pixels[((m_CycleCounter - 12) * 8) + ((i * 2) + 1) + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[color];
+									auto location = (m_CycleCounter - 12) * 8 + m_RasterLine * 403 + i * 2;
+									m_Pixels[location] = ColorPalette[color];
+									m_Pixels[location + 1] = ColorPalette[color];
 								}
 							}
 							else
@@ -338,7 +339,7 @@ namespace nvic
 								for (auto i = 0; i < 8; i++)
 								{
 									auto pixelValue = gData & (1 << (7 - i));
-									m_Pixels[((m_CycleCounter - 12) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[(m_CData[m_CycleCounter - 16] >> 8) & 0x7] : ColorPalette[backgroundColorIndex1];
+									m_Pixels[((m_CycleCounter - 12) * 8) + i + m_RasterLine * 403] = pixelValue ? ColorPalette[(m_CData[m_VideoMemoryLineIndex] >> 8) & 0x7] : ColorPalette[backgroundColorIndex1];
 								}
 							}
 
