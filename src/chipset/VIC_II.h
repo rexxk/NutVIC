@@ -111,8 +111,6 @@ namespace nvic
 		bool m_LineFinished{ false };
 		std::uint8_t m_LinesRendered{};
 
-		std::vector<std::uint16_t> m_CharCache;
-
 		bool m_PendingInterrupt{ false };
 
 		std::uint16_t m_RasterInterruptLine{};
@@ -125,11 +123,13 @@ namespace nvic
 		std::uint16_t m_CAddress{};
 		std::uint16_t m_GAddress{};
 
+		std::vector<std::uint16_t> m_CData;
+
 		std::uint8_t m_ScreenMode{};
 
 		int m_RowAdjust{ 62 };
 		int m_RasterAdjust{};
-		int m_RasterInterruptOffset{ -1 };
+		int m_RasterInterruptOffset{ };
 
 		friend class VICPanel;
 	};

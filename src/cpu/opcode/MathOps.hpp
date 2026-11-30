@@ -923,6 +923,8 @@ namespace nvic
 				}
 				case 2:
 				{
+					registers.InternalRegister8 = registers.BaseAddressLow;
+
 					signals.AddressBus = (registers.InternalRegister + 1) & 0xFF;
 					memory.Read();
 					registers.BaseAddressHigh = signals.DataBus;
@@ -934,7 +936,7 @@ namespace nvic
 				{
 					bool overrun{ false };
 
-					registers.InternalRegister = registers.BaseAddressLow + registers.Y;
+					registers.InternalRegister = registers.InternalRegister8 + registers.Y;
 
 					if (registers.InternalRegister & 0x100) overrun = true;
 
