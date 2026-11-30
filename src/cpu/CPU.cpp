@@ -63,6 +63,7 @@ namespace nvic
 		m_OpCodes[0x2D] = opcode::Op2D_ANDabs;
 		m_OpCodes[0x30] = opcode::Op30_BMI;
 		m_OpCodes[0x38] = opcode::Op38_SEC;
+		m_OpCodes[0x3D] = opcode::Op3D_ANDabsX;
 		m_OpCodes[0x40] = opcode::Op40_RTI;
 		m_OpCodes[0x45] = opcode::Op45_EORzp;
 		m_OpCodes[0x46] = opcode::Op46_LSRzp;
@@ -144,6 +145,7 @@ namespace nvic
 		m_OpCodes[0xD9] = opcode::OpD9_CMPabsY;
 		m_OpCodes[0xDC] = opcode::OpDC_NOP3bytes;		// INVALID OP
 		m_OpCodes[0xDD] = opcode::OpDD_CMPabsX;
+		m_OpCodes[0xDE] = opcode::OpDE_DECabsX;
 		m_OpCodes[0xE0] = opcode::OpE0_CPX;
 		m_OpCodes[0xE4] = opcode::OpE4_CPXzp;
 		m_OpCodes[0xE5] = opcode::OpE5_SBCzp;

@@ -539,6 +539,82 @@ namespace nvic
 				return true;
 			};
 
+		constexpr auto OpDE_DECabsX = [](Registers& registers, Signals& signals, Memory& memory)
+			{
+				switch (signals.ExecutionCycle++)
+				{
+					case 0:
+					{
+						signals.AddressBus = registers.PC++;
+						memory.Read();
+						registers.BaseAddressLow = signals.DataBus;
+
+						return true;
+					}
+					case 1:
+					{
+						signals.AddressBus = registers.PC++;
+						memory.Read();
+						registers.BaseAddressHigh = signals.DataBus;
+
+						return true;
+					}
+					case 2:
+					{
+						registers.InternalRegister8 = registers.BaseAddressLow;
+						registers.BaseAddressLow += registers.X;
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+
+						return true;
+					}
+					case 3:
+					{
+						registers.InternalRegister = registers.InternalRegister8 + registers.X;
+					
+						if (registers.InternalRegister & 0x100)
+							registers.BaseAddressHigh++;
+
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+
+						registers.InternalRegister8 = signals.DataBus;
+
+						return true;
+					}
+					case 4:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Write();
+
+						registers.InternalRegister8--;
+
+						if (registers.InternalRegister8 == 0)
+							registers.Flags |= Flag_Zero;
+						else
+							registers.Flags &= ~Flag_Zero;
+
+						if (registers.InternalRegister8 & 0x80)
+							registers.Flags |= Flag_Negative;
+						else
+							registers.Flags &= ~Flag_Negative;
+
+						return true;
+					}
+					case 5:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						signals.DataBus = registers.InternalRegister8;
+						memory.Write();
+
+						signals.Executing = false;
+						return true;
+					}
+				}
+
+				return true;
+			};
+
 		constexpr auto OpE5_SBCzp = [](Registers& registers, Signals& signals, Memory& memory)
 			{
 				switch (signals.ExecutionCycle++)
