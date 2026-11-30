@@ -299,7 +299,48 @@ namespace nvic
 
 						case VIC_ScreenModeMulticolorCharacter:
 						{
-							__debugbreak();
+//							__debugbreak();
+
+							std::uint16_t gAddress = (vicMemoryPointers & 0x0E) << 10;
+							gAddress |= (m_CharCache[m_CycleCounter - 16] & 0xFF) << 3;
+							gAddress |= currentRasterLine & 0x7;
+
+							std::uint8_t gChunk = gAddress >> 12;
+							gAddress &= 0x0FFF;
+
+							std::uint8_t gData{};
+
+							if ((gChunk == ((BankAddress[m_RAMSelect] >> 12) + 1)) && !(m_RAMSelect & 0x01))
+								gData = m_CharROM.Data[gAddress];
+							else
+								gData = m_RAM.at(gChunk).Data[gAddress];
+
+							std::uint8_t color;
+
+							// Do multicolor?
+							if (m_CharCache[m_CycleCounter - 16] & 0x2000)
+							{
+								for (auto i = 0; i < 4; i++)
+								{
+									auto pixelValue = (gData >> ((3 - i) * 2)) & 0x03;
+
+									if (pixelValue == 0) color = backgroundColorIndex1;
+									if (pixelValue == 1) color = backgroundColorIndex2;
+									if (pixelValue == 2) color = backgroundColorIndex3;
+									if (pixelValue == 3) color = (m_CharCache[m_CycleCounter - 16] >> 8) & 0x7;
+
+									m_Pixels[((m_CycleCounter - 12) * 8) + (i * 2) + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[color];
+									m_Pixels[((m_CycleCounter - 12) * 8) + ((i * 2) + 1) + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[color];
+								}
+							}
+							else
+							{
+								for (auto i = 0; i < 8; i++)
+								{
+									auto pixelValue = gData & (1 << (7 - i));
+									m_Pixels[((m_CycleCounter - 12) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[(m_CharCache[m_CycleCounter - 16] >> 8) & 0x7] : ColorPalette[backgroundColorIndex1];
+								}
+							}
 
 //							std::uint8_t color{};
 //
@@ -367,6 +408,7 @@ namespace nvic
 
 							std::uint16_t gAddress = (vicMemoryPointers & 0x08) << 8;
 							gAddress |= (m_VideoCounter & 0x3FF) << 3;
+//							gAddress |= (currentRasterLine & 0x07);
 							gAddress |= (currentRasterLine & 0x07);
 							gAddress += BankAddress[m_RAMSelect];
 
@@ -429,7 +471,8 @@ namespace nvic
 //					m_Pixels[((m_CycleCounter - 12) * 8) + i + (m_RasterLine - UpperVisibleRasterLineNTSC) * 418] = ColorPalette[borderColorIndex];
 			}
 		}
-		else if (m_CycleCounter == 62)
+//		else if (m_CycleCounter == 62)
+		else if (m_CycleCounter == m_RowAdjust)
 		{
 			// Sprite fetch and line wrap
 			m_CycleCounter = 0;
