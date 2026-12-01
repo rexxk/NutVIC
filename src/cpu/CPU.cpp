@@ -54,6 +54,7 @@ namespace nvic
 		m_OpCodes[0x18] = opcode::Op18_CLC;
 		m_OpCodes[0x1E] = opcode::Op1E_ASLabsX;
 		m_OpCodes[0x20] = opcode::Op20_JSR;
+		m_OpCodes[0x21] = opcode::Op21_ANDindX;
 		m_OpCodes[0x24] = opcode::Op24_BITzp;
 		m_OpCodes[0x25] = opcode::Op25_ANDzp;
 		m_OpCodes[0x26] = opcode::Op26_ROLzp;
@@ -63,7 +64,9 @@ namespace nvic
 		m_OpCodes[0x2C] = opcode::Op2C_BITabs;
 		m_OpCodes[0x2D] = opcode::Op2D_ANDabs;
 		m_OpCodes[0x30] = opcode::Op30_BMI;
+		m_OpCodes[0x31] = opcode::Op31_ANDindY;
 		m_OpCodes[0x38] = opcode::Op38_SEC;
+		m_OpCodes[0x39] = opcode::Op39_ANDabsY;
 		m_OpCodes[0x3D] = opcode::Op3D_ANDabsX;
 		m_OpCodes[0x40] = opcode::Op40_RTI;
 		m_OpCodes[0x45] = opcode::Op45_EORzp;
@@ -73,6 +76,7 @@ namespace nvic
 		m_OpCodes[0x4A] = opcode::Op4A_LSR;
 		m_OpCodes[0x4C] = opcode::Op4C_JMP;
 		m_OpCodes[0x4D] = opcode::Op4D_EORabs;
+		m_OpCodes[0x4E] = opcode::Op4E_LSRabs;
 		m_OpCodes[0x50] = opcode::Op50_BVC;
 		m_OpCodes[0x56] = opcode::Op56_LSRzpX;
 		m_OpCodes[0x58] = opcode::Op58_CLI;
