@@ -168,6 +168,93 @@ namespace nvic
 				return true;
 			};
 
+		constexpr auto Op1E_ASLabsX = [](Registers& registers, Signals& signals, Memory& memory)
+			{
+				switch (signals.ExecutionCycle++)
+				{
+					case 0:
+					{
+						signals.AddressBus = registers.PC++;
+						memory.Read();
+						registers.BaseAddressLow = signals.DataBus;
+
+						return true;
+					}
+
+					case 1:
+					{
+						signals.AddressBus = registers.PC++;
+						memory.Read();
+						registers.BaseAddressHigh = signals.DataBus;
+
+						registers.InternalRegister = registers.BaseAddressLow + registers.X;
+
+						return true;
+					}
+
+					case 2:
+					{
+						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
+
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+
+						if (registers.InternalRegister & 0x100)
+							registers.BaseAddressHigh++;
+
+						return true;
+					}
+
+					case 3:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+						registers.InternalRegister8 = signals.DataBus;
+
+						return true;
+					}
+
+					case 4:
+					{
+
+						signals.AddressBus = registers.BaseAddress;
+						memory.Write();
+
+						if (registers.InternalRegister8 & 0x80)
+							registers.Flags |= Flag_Carry;
+						else
+							registers.Flags &= ~Flag_Carry;
+
+						registers.InternalRegister8 <<= 1;
+
+						if (registers.InternalRegister8 == 0)
+							registers.Flags |= Flag_Zero;
+						else
+							registers.Flags &= ~Flag_Zero;
+
+						if (registers.InternalRegister8 & 0x80)
+							registers.Flags |= Flag_Negative;
+						else
+							registers.Flags &= ~Flag_Negative;
+
+						return true;
+					}
+
+					case 5:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						signals.DataBus = registers.InternalRegister8;
+						memory.Write();
+
+						signals.Executing = false;
+						return true;
+					}
+				}
+
+				return true;
+			};
+
+
 		constexpr auto Op26_ROLzp = [](Registers& registers, Signals& signals, Memory& memory)
 			{
 				switch (signals.ExecutionCycle++)

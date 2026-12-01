@@ -287,7 +287,7 @@ namespace nvic
 				return true;
 			};
 
-		constexpr auto Op2C_BIT = [](Registers& registers, Signals& signals, Memory& memory)
+		constexpr auto Op2C_BITabs = [](Registers& registers, Signals& signals, Memory& memory)
 			{
 				switch (signals.ExecutionCycle++)
 				{
@@ -398,12 +398,16 @@ namespace nvic
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
 
+						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.X;
+
 						return true;
 					}
 
 					case 2:
 					{
-						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.X;
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+
 						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
 
 						if (registers.InternalRegister & 0x100)
@@ -568,12 +572,16 @@ namespace nvic
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
 
+						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.Y;
+
 						return true;
 					}
 
 					case 2:
 					{
-						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.Y;
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+
 						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
 
 						if (registers.InternalRegister & 0x100)
@@ -628,12 +636,16 @@ namespace nvic
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
 
+						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.X;
+
 						return true;
 					}
 
 					case 2:
 					{
-						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.X;
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+
 						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
 
 						if (registers.InternalRegister & 0x100)

@@ -423,28 +423,22 @@ namespace nvic
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
 
+						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.Y;
+
 						return true;
 					}
 
 					case 3:
 					{
-						bool overrun{ false };
-
-						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.Y;
 						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
-
-						if (registers.InternalRegister & 0x100)
-							overrun = true;
-
-//						if (static_cast<std::uint16_t>(registers.BaseAddressLow += registers.Y) & 0x100)
-//							overrun = true;
 
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
-						registers.A = signals.DataBus;
 
-						if (overrun)
+						if (registers.InternalRegister & 0x100)
 							return true;
+
+						registers.A = signals.DataBus;
 
 						if (registers.A == 0)
 							registers.Flags |= Flag_Zero;
@@ -649,24 +643,19 @@ namespace nvic
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
 
+						registers.InternalRegister = registers.BaseAddressLow + registers.Y;
+
 						return true;
 					}
 					case 2:
 					{
-						bool overrun{ false };
-
-						registers.InternalRegister = registers.BaseAddressLow + registers.Y;
-						registers.BaseAddressLow += registers.Y;
-
-						if (registers.InternalRegister & 0x100) overrun = true;
+						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
 
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 
-						if (overrun)
-						{
+						if (registers.InternalRegister & 0x100)
 							return true;
-						}
 
 						registers.A = signals.DataBus;
 
@@ -726,24 +715,19 @@ namespace nvic
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
 
+						registers.InternalRegister = registers.BaseAddressLow + registers.X;
+
 						return true;
 					}
 					case 2:
 					{
-						bool overrun{ false };
-
-						registers.InternalRegister = registers.BaseAddressLow + registers.X;
-						registers.BaseAddressLow += registers.X;
-
-						if (registers.InternalRegister & 0x100) overrun = true;
+						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
 
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 
-						if (overrun)
-						{
+						if (registers.InternalRegister & 0x100)
 							return true;
-						}
 
 						registers.Y = signals.DataBus;
 
@@ -803,24 +787,21 @@ namespace nvic
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
 
+						registers.InternalRegister = registers.BaseAddressLow + registers.X;
+
 						return true;
 					}
 					case 2:
 					{
 						bool overrun{ false };
 
-						registers.InternalRegister = registers.BaseAddressLow + registers.X;
-						registers.BaseAddressLow += registers.X;
-
-						if (registers.InternalRegister & 0x100) overrun = true;
+						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
 
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 
-						if (overrun)
-						{
+						if (registers.InternalRegister & 0x100)
 							return true;
-						}
 
 						registers.A = signals.DataBus;
 
@@ -880,24 +861,19 @@ namespace nvic
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
 
+						registers.InternalRegister = registers.BaseAddressLow + registers.Y;
+
 						return true;
 					}
 					case 2:
 					{
-						bool overrun{ false };
-
-						registers.InternalRegister = registers.BaseAddressLow + registers.Y;
-						registers.BaseAddressLow += registers.Y;
-
-						if (registers.InternalRegister & 0x100) overrun = true;
+						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
 
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 
-						if (overrun)
-						{
+						if (registers.InternalRegister & 0x100)
 							return true;
-						}
 
 						registers.X = signals.DataBus;
 

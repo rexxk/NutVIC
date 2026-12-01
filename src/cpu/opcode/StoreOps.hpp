@@ -236,16 +236,17 @@ namespace nvic
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
 
+						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.Y;
+
 						return true;
 					}
 
 					case 3:
 					{
+						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
+
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
-
-						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.Y;
-						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
 
 						if (registers.InternalRegister & 0x100)
 							registers.BaseAddressHigh++;
@@ -360,13 +361,17 @@ namespace nvic
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
 
+						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.Y;
+
 						return true;
 					}
 
 					case 2:
 					{
-						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.Y;
 						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
+
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
 
 						if (registers.InternalRegister & 0x100)
 							registers.BaseAddressHigh++;
@@ -407,13 +412,17 @@ namespace nvic
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
 
+						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.X;
+
 						return true;
 					}
 
 					case 2:
 					{
-						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.X;
 						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
+
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
 
 						if (registers.InternalRegister & 0x100)
 							registers.BaseAddressHigh++;

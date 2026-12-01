@@ -52,6 +52,7 @@ namespace nvic
 		m_OpCodes[0x10] = opcode::Op10_BPL;
 		m_OpCodes[0x16] = opcode::Op16_ASLzpX;
 		m_OpCodes[0x18] = opcode::Op18_CLC;
+		m_OpCodes[0x1E] = opcode::Op1E_ASLabsX;
 		m_OpCodes[0x20] = opcode::Op20_JSR;
 		m_OpCodes[0x24] = opcode::Op24_BITzp;
 		m_OpCodes[0x25] = opcode::Op25_ANDzp;
@@ -59,7 +60,7 @@ namespace nvic
 		m_OpCodes[0x28] = opcode::Op28_PLP;
 		m_OpCodes[0x29] = opcode::Op29_AND;
 		m_OpCodes[0x2A] = opcode::Op2A_ROL;
-		m_OpCodes[0x2C] = opcode::Op2C_BIT;
+		m_OpCodes[0x2C] = opcode::Op2C_BITabs;
 		m_OpCodes[0x2D] = opcode::Op2D_ANDabs;
 		m_OpCodes[0x30] = opcode::Op30_BMI;
 		m_OpCodes[0x38] = opcode::Op38_SEC;

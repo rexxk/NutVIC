@@ -91,7 +91,6 @@ namespace nvic
 				else
 					registers.Flags &= ~Flag_Negative;
 
-//	SUB			if ((registers.A ^ value) & (registers.A ^ static_cast<std::uint8_t>(result) & 0x80))
 				if (~(registers.A ^ signals.DataBus) & (registers.A ^ static_cast<std::uint8_t>(result)) & 0x80)
 					registers.Flags |= Flag_Overflow;
 				else
@@ -180,12 +179,13 @@ namespace nvic
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
 
+						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.Y;
+
 						return true;
 					}
 
 					case 2:
 					{
-						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.Y;
 						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
 
 						signals.AddressBus = registers.BaseAddress;
@@ -282,12 +282,13 @@ namespace nvic
 							memory.Read();
 							registers.BaseAddressHigh = signals.DataBus;
 
+							registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.X;
+
 							return true;
 						}
 
 						case 2:
 						{
-							registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.X;
 							registers.BaseAddressLow = registers.InternalRegister & 0xFF;
 
 							signals.AddressBus = registers.BaseAddress;
@@ -557,21 +558,21 @@ namespace nvic
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
 
+						registers.InternalRegister = registers.BaseAddressLow + registers.X;
+
 						return true;
 					}
 					case 2:
 					{
-						registers.InternalRegister8 = registers.BaseAddressLow;
-						registers.BaseAddressLow += registers.X;
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
+
+						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
 
 						return true;
 					}
 					case 3:
 					{
-						registers.InternalRegister = registers.InternalRegister8 + registers.X;
-					
 						if (registers.InternalRegister & 0x100)
 							registers.BaseAddressHigh++;
 
@@ -923,30 +924,23 @@ namespace nvic
 				}
 				case 2:
 				{
-					registers.InternalRegister8 = registers.BaseAddressLow;
-
 					signals.AddressBus = (registers.InternalRegister + 1) & 0xFF;
 					memory.Read();
 					registers.BaseAddressHigh = signals.DataBus;
-					registers.BaseAddressLow += registers.Y;
+
+					registers.InternalRegister = registers.BaseAddressLow + registers.Y;
 
 					return true;
 				}
 				case 3:
 				{
-					bool overrun{ false };
-
-					registers.InternalRegister = registers.InternalRegister8 + registers.Y;
-
-					if (registers.InternalRegister & 0x100) overrun = true;
+					registers.BaseAddressLow = registers.InternalRegister & 0xFF;
 
 					signals.AddressBus = registers.BaseAddress;
 					memory.Read();
 
-					if (overrun)
-					{
+					if (registers.InternalRegister & 0x100)
 						return true;
-					}
 
 					std::uint8_t carry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
 					std::uint16_t result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(~signals.DataBus) + static_cast<std::uint8_t>(carry);
@@ -1093,24 +1087,21 @@ namespace nvic
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
 
+						registers.InternalRegister = registers.BaseAddressLow + registers.Y;
+
 						return true;
 					}
 					case 2:
 					{
 						bool overrun{ false };
 
-						registers.InternalRegister = registers.BaseAddressLow + registers.Y;
-						registers.BaseAddressLow += registers.Y;
-
-						if (registers.InternalRegister & 0x100) overrun = true;
+						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
 
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 
-						if (overrun)
-						{
+						if (registers.InternalRegister & 0x100)
 							return true;
-						}
 
 						std::uint8_t carry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
 						std::uint16_t result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(~signals.DataBus) + static_cast<std::uint8_t>(carry);
@@ -1197,24 +1188,19 @@ namespace nvic
 							memory.Read();
 							registers.BaseAddressHigh = signals.DataBus;
 
+							registers.InternalRegister = registers.BaseAddressLow + registers.Y;
+
 							return true;
 						}
 						case 2:
 						{
-							bool overrun{ false };
-
-							registers.InternalRegister = registers.BaseAddressLow + registers.Y;
-							registers.BaseAddressLow += registers.Y;
-
-							if (registers.InternalRegister & 0x100) overrun = true;
+							registers.BaseAddressLow = registers.InternalRegister & 0xFF;
 
 							signals.AddressBus = registers.BaseAddress;
 							memory.Read();
 
-							if (overrun)
-							{
+							if (registers.InternalRegister & 0x100)
 								return true;
-							}
 
 							std::uint8_t carry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
 							std::uint16_t result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(~signals.DataBus) + static_cast<std::uint8_t>(carry);

@@ -281,23 +281,19 @@ namespace nvic
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
 
+						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.Y;
+
 						return true;
 					}
 
 					case 3:
 					{
-						bool overrun{ false };
-
-						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.Y;
 						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
-
-						if (registers.InternalRegister & 0x100)
-							overrun = true;
 
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 
-						if (overrun)
+						if (registers.InternalRegister & 0x100)
 							return true;
 
 						std::uint8_t result = registers.A - signals.DataBus;
@@ -371,25 +367,19 @@ namespace nvic
 							memory.Read();
 							registers.BaseAddressHigh = signals.DataBus;
 
+							registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.Y;
+
 							return true;
 						}
 						case 2:
 						{
-							bool overrun{ false };
-
-							registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.Y;
 							registers.BaseAddressLow = registers.InternalRegister & 0xFF;
-
-							if (registers.InternalRegister & 0x100)
-								overrun = true;
 
 							signals.AddressBus = registers.BaseAddress;
 							memory.Read();
 
-							if (overrun)
-							{
+							if (registers.InternalRegister & 0x100)
 								return true;
-							}
 
 							std::uint8_t result = registers.A - signals.DataBus;
 
@@ -460,27 +450,19 @@ namespace nvic
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
 
+						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.X;
+
 						return true;
 					}
 					case 2:
 					{
-						bool overrun{ false };
-
-						registers.InternalRegister = static_cast<std::uint16_t>(registers.BaseAddressLow) + registers.X;
 						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
-
-						if (registers.InternalRegister & 0x100)
-							overrun = true;
-
-//						if ((static_cast<std::uint16_t>(registers.BaseAddressLow += registers.X) & 0x100)) overrun = true;
 
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 
-						if (overrun)
-						{
+						if (registers.InternalRegister & 0x100)
 							return true;
-						}
 
 						std::uint8_t result = registers.A - signals.DataBus;
 
