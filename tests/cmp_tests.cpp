@@ -20,7 +20,7 @@ TEST(CmpTests, CMP_Immediate_Equal)
 
 	chunk.Data[0x100] = 0xC9;
 	chunk.Data[0x101] = 0x3F;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	auto& registers = cpu.GetRegisters();
 
@@ -49,7 +49,7 @@ TEST(CmpTests, CMP_Immediate_Above)
 
 	chunk.Data[0x100] = 0xC9;
 	chunk.Data[0x101] = 0xBF;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	auto& registers = cpu.GetRegisters();
 
@@ -78,7 +78,7 @@ TEST(CmpTests, CMP_Immediate_Below)
 
 	chunk.Data[0x100] = 0xC9;
 	chunk.Data[0x101] = 0x1F;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	auto& registers = cpu.GetRegisters();
 
@@ -109,7 +109,7 @@ TEST(CmpTests, CMP_Zeropage_Equal)
 
 	chunk.Data[0x100] = 0xC5;
 	chunk.Data[0x101] = 0x08;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x08] = 0x3F;
 
@@ -140,7 +140,7 @@ TEST(CmpTests, CMP_Zeropage_Above)
 
 	chunk.Data[0x100] = 0xC5;
 	chunk.Data[0x101] = 0x08;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x08] = 0xBF;
 
@@ -171,7 +171,7 @@ TEST(CmpTests, CMP_Zeropage_Below)
 
 	chunk.Data[0x100] = 0xC5;
 	chunk.Data[0x101] = 0x08;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x08] = 0x1F;
 
@@ -204,7 +204,7 @@ TEST(CmpTests, CMP_ZeropageX_Equal)
 
 	chunk.Data[0x100] = 0xD5;
 	chunk.Data[0x101] = 0x08;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x0A] = 0x3F;
 
@@ -236,7 +236,7 @@ TEST(CmpTests, CMP_ZeropageX_Above)
 
 	chunk.Data[0x100] = 0xD5;
 	chunk.Data[0x101] = 0x08;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x0A] = 0xBF;
 
@@ -268,7 +268,7 @@ TEST(CmpTests, CMP_ZeropageX_Below)
 
 	chunk.Data[0x100] = 0xD5;
 	chunk.Data[0x101] = 0x08;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x06] = 0x1F;
 
@@ -303,7 +303,7 @@ TEST(CmpTests, CMP_Absolute_Equal)
 	chunk.Data[0x100] = 0xCD;
 	chunk.Data[0x101] = 0x04;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x0204] = 0x3F;
 
@@ -335,7 +335,7 @@ TEST(CmpTests, CMP_Absolute_Above)
 	chunk.Data[0x100] = 0xCD;
 	chunk.Data[0x101] = 0x04;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x0204] = 0xBF;
 
@@ -367,7 +367,7 @@ TEST(CmpTests, CMP_Absolute_Below)
 	chunk.Data[0x100] = 0xCD;
 	chunk.Data[0x101] = 0x04;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x0204] = 0x1F;
 
@@ -401,7 +401,7 @@ TEST(CmpTests, CMP_AbsoluteX_Equal)
 	chunk.Data[0x100] = 0xDD;
 	chunk.Data[0x101] = 0x04;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x0206] = 0x3F;
 
@@ -434,7 +434,7 @@ TEST(CmpTests, CMP_AbsoluteX_Above)
 	chunk.Data[0x100] = 0xDD;
 	chunk.Data[0x101] = 0x04;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x0303] = 0xBF;
 
@@ -467,7 +467,7 @@ TEST(CmpTests, CMP_AbsoluteX_Below)
 	chunk.Data[0x100] = 0xDD;
 	chunk.Data[0x101] = 0x04;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x0214] = 0x1F;
 
@@ -502,7 +502,7 @@ TEST(CmpTests, CMP_AbsoluteY_Equal)
 	chunk.Data[0x100] = 0xD9;
 	chunk.Data[0x101] = 0x04;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x0206] = 0x3F;
 
@@ -535,7 +535,7 @@ TEST(CmpTests, CMP_AbsoluteY_Above)
 	chunk.Data[0x100] = 0xD9;
 	chunk.Data[0x101] = 0x04;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x0303] = 0xBF;
 
@@ -568,7 +568,7 @@ TEST(CmpTests, CMP_AbsoluteY_Below)
 	chunk.Data[0x100] = 0xD9;
 	chunk.Data[0x101] = 0x04;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x0214] = 0x1F;
 
@@ -602,7 +602,7 @@ TEST(CmpTests, CMP_AbsoluteY_Below)
 //	
 //		chunk.Data[0x100] = 0xC1;
 //		chunk.Data[0x101] = 0x06;
-//		chunk.Data[0x102] = 0xFE;
+//		chunk.Data[0x102] = 0xF7;
 //	
 //		chunk.Data[0x08] = 0x06;
 //		chunk.Data[0x09] = 0x02;
@@ -637,7 +637,7 @@ TEST(CmpTests, CMP_AbsoluteY_Below)
 //	
 //		chunk.Data[0x100] = 0xC1;
 //		chunk.Data[0x101] = 0x06;
-//		chunk.Data[0x102] = 0xFE;
+//		chunk.Data[0x102] = 0xF7;
 //	
 //		chunk.Data[0x05] = 0x03;
 //		chunk.Data[0x06] = 0x03;
@@ -672,7 +672,7 @@ TEST(CmpTests, CMP_AbsoluteY_Below)
 //	
 //		chunk.Data[0x100] = 0xC1;
 //		chunk.Data[0x101] = 0x04;
-//		chunk.Data[0x102] = 0xFE;
+//		chunk.Data[0x102] = 0xF7;
 //	
 //		chunk.Data[0x14] = 0x14;
 //		chunk.Data[0x15] = 0x02;
@@ -709,7 +709,7 @@ TEST(CmpTests, CMP_IndirectY_Equal)
 
 	chunk.Data[0x100] = 0xD1;
 	chunk.Data[0x101] = 0x08;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x08] = 0x06;
 	chunk.Data[0x09] = 0x02;
@@ -744,7 +744,7 @@ TEST(CmpTests, CMP_IndirectY_Above)
 
 	chunk.Data[0x100] = 0xD1;
 	chunk.Data[0x101] = 0x05;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x05] = 0x03;
 	chunk.Data[0x06] = 0x03;
@@ -779,7 +779,7 @@ TEST(CmpTests, CMP_IndirectY_Below)
 
 	chunk.Data[0x100] = 0xD1;
 	chunk.Data[0x101] = 0x14;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x14] = 0x14;
 	chunk.Data[0x15] = 0x02;

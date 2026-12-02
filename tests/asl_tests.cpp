@@ -19,7 +19,7 @@ TEST(AslTests, ASL_Immediate)
 	memory.SetChunk(0, 0, chunk);
 
 	chunk.Data[0x100] = 0x0A;
-	chunk.Data[0x101] = 0xFE;
+	chunk.Data[0x101] = 0xF7;
 
 	auto& registers = cpu.GetRegisters();
 
@@ -46,7 +46,7 @@ TEST(AslTests, ASL_Immediate_Carry)
 	memory.SetChunk(0, 0, chunk);
 
 	chunk.Data[0x100] = 0x0A;
-	chunk.Data[0x101] = 0xFE;
+	chunk.Data[0x101] = 0xF7;
 
 	auto& registers = cpu.GetRegisters();
 
@@ -76,7 +76,7 @@ TEST(AslTests, ASL_Zeropage)
 
 	chunk.Data[0x100] = 0x06;
 	chunk.Data[0x101] = 0x0B;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x0B] = 0x55;
 
@@ -107,7 +107,7 @@ TEST(AslTests, ASL_Zeropage_Carry)
 
 	chunk.Data[0x100] = 0x06;
 	chunk.Data[0x101] = 0x0B;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x0B] = 0xAA;
 
@@ -140,7 +140,7 @@ TEST(AslTests, ASL_ZeropageX)
 
 	chunk.Data[0x100] = 0x16;
 	chunk.Data[0x101] = 0x09;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x0B] = 0x55;
 
@@ -172,7 +172,7 @@ TEST(AslTests, ASL_ZeropageX_Carry)
 
 	chunk.Data[0x100] = 0x16;
 	chunk.Data[0x101] = 0x09;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x0B] = 0xAA;
 
@@ -207,7 +207,7 @@ TEST(AslTests, ASL_Absolute)
 	chunk.Data[0x100] = 0x0E;
 	chunk.Data[0x101] = 0x04;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x0204] = 0x55;
 
@@ -240,7 +240,7 @@ TEST(AslTests, ASL_Absolute_Carry)
 	chunk.Data[0x100] = 0x0E;
 	chunk.Data[0x101] = 0x04;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x0204] = 0xAA;
 
@@ -275,7 +275,7 @@ TEST(AslTests, ASL_AbsoluteX)
 	chunk.Data[0x100] = 0x1E;
 	chunk.Data[0x101] = 0x01;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x0204] = 0x55;
 
@@ -308,7 +308,7 @@ TEST(AslTests, ASL_AbsoluteX_Overflow)
 	chunk.Data[0x100] = 0x1E;
 	chunk.Data[0x101] = 0xFF;
 	chunk.Data[0x102] = 0x01;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x0204] = 0x55;
 
@@ -341,7 +341,7 @@ TEST(AslTests, ASL_AbsoluteX_Carry)
 	chunk.Data[0x100] = 0x1E;
 	chunk.Data[0x101] = 0x01;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x0204] = 0xAA;
 
@@ -374,7 +374,7 @@ TEST(AslTests, ASL_AbsoluteX_Overflow_Carry)
 	chunk.Data[0x100] = 0x1E;
 	chunk.Data[0x101] = 0xFF;
 	chunk.Data[0x102] = 0x01;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x0204] = 0xAA;
 

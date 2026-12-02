@@ -20,7 +20,7 @@ TEST(DecTests, DEC_Zeropage)
 
 	chunk.Data[0x100] = 0xC6;
 	chunk.Data[0x101] = 0x08;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x08] = 0xAA;
 
@@ -31,7 +31,7 @@ TEST(DecTests, DEC_Zeropage)
 
 	registers.PC = 0x0100;
 
-	while (cpu.Execute());;
+	while (cpu.Execute());
 
 	ASSERT_EQ(chunk.Data[0x08], 0xA9);
 }
@@ -48,7 +48,7 @@ TEST(DecTests, DEC_Zeropage_Wrap)
 
 	chunk.Data[0x100] = 0xC6;
 	chunk.Data[0x101] = 0x08;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x08] = 0x00;
 
@@ -59,7 +59,7 @@ TEST(DecTests, DEC_Zeropage_Wrap)
 
 	registers.PC = 0x0100;
 
-	while (cpu.Execute());;
+	while (cpu.Execute());
 
 	ASSERT_EQ(chunk.Data[0x08], 0xFF);
 }
@@ -78,7 +78,7 @@ TEST(DecTests, DEC_ZeropageX)
 
 	chunk.Data[0x100] = 0xD6;
 	chunk.Data[0x101] = 0x06;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x08] = 0xAA;
 
@@ -90,7 +90,7 @@ TEST(DecTests, DEC_ZeropageX)
 	registers.PC = 0x0100;
 	registers.X = 2;
 
-	while (cpu.Execute());;
+	while (cpu.Execute());
 
 	ASSERT_EQ(chunk.Data[0x08], 0xA9);
 }
@@ -107,7 +107,7 @@ TEST(DecTests, DEC_ZeropageX_Wrap)
 
 	chunk.Data[0x100] = 0xD6;
 	chunk.Data[0x101] = 0x08;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x07] = 0x00;
 
@@ -119,7 +119,7 @@ TEST(DecTests, DEC_ZeropageX_Wrap)
 	registers.PC = 0x0100;
 	registers.X = 0xFF;
 
-	while (cpu.Execute());;
+	while (cpu.Execute());
 
 	ASSERT_EQ(chunk.Data[0x07], 0xFF);
 }
@@ -139,7 +139,7 @@ TEST(DecTests, DEC_Absolute)
 	chunk.Data[0x100] = 0xCE;
 	chunk.Data[0x101] = 0x04;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x0204] = 0xAA;
 
@@ -150,7 +150,7 @@ TEST(DecTests, DEC_Absolute)
 
 	registers.PC = 0x0100;
 
-	while (cpu.Execute());;
+	while (cpu.Execute());
 
 	ASSERT_EQ(chunk.Data[0x0204], 0xA9);
 }
@@ -168,7 +168,7 @@ TEST(DecTests, DEC_Absolute_Wrap)
 	chunk.Data[0x100] = 0xCE;
 	chunk.Data[0x101] = 0x04;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x0204] = 0x00;
 
@@ -180,7 +180,7 @@ TEST(DecTests, DEC_Absolute_Wrap)
 	registers.PC = 0x0100;
 	registers.X = 0xFF;
 
-	while (cpu.Execute());;
+	while (cpu.Execute());
 
 	ASSERT_EQ(chunk.Data[0x0204], 0xFF);
 }
@@ -200,7 +200,7 @@ TEST(DecTests, DEC_AbsoluteX)
 	chunk.Data[0x100] = 0xDE;
 	chunk.Data[0x101] = 0x04;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x0214] = 0xAA;
 
@@ -212,7 +212,7 @@ TEST(DecTests, DEC_AbsoluteX)
 	registers.PC = 0x0100;
 	registers.X = 0x10;
 
-	while (cpu.Execute());;
+	while (cpu.Execute());
 
 	ASSERT_EQ(chunk.Data[0x0214], 0xA9);
 }
@@ -230,7 +230,7 @@ TEST(DecTests, DEC_AbsoluteX_Wrap)
 	chunk.Data[0x100] = 0xDE;
 	chunk.Data[0x101] = 0x04;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x0303] = 0x00;
 
@@ -242,7 +242,7 @@ TEST(DecTests, DEC_AbsoluteX_Wrap)
 	registers.PC = 0x0100;
 	registers.X = 0xFF;
 
-	while (cpu.Execute());;
+	while (cpu.Execute());
 
 	ASSERT_EQ(chunk.Data[0x0303], 0xFF);
 }

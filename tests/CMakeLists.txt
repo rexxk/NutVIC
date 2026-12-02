@@ -9,6 +9,12 @@ add_executable(cpu_tests
 	cpx_tests.cpp
 	cpy_tests.cpp
 	dec_tests.cpp
+	dex_tests.cpp
+	dey_tests.cpp
+	eor_tests.cpp
+	inc_tests.cpp
+	inx_tests.cpp
+	iny_tests.cpp
 )
 
 

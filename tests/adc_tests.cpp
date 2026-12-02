@@ -20,7 +20,7 @@ TEST(AdcTests, ADC_Immediate_No_Carry)
 
 	chunk.Data[0x100] = 0x69;
 	chunk.Data[0x101] = 0x24;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	cpu.SetMemory(&memory);
 	cpu.GetRegisters().PC = 0x0100;
@@ -45,7 +45,7 @@ TEST(AdcTests, ADC_Immediate_No_Carry_Overflow)
 
 	chunk.Data[0x100] = 0x69;
 	chunk.Data[0x101] = 0x24;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	cpu.SetMemory(&memory);
 	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
@@ -72,7 +72,7 @@ TEST(AdcTests, ADC_Immediate_With_Carry)
 
 	chunk.Data[0x100] = 0x69;
 	chunk.Data[0x101] = 0x24;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	cpu.SetMemory(&memory);
 	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
@@ -99,7 +99,7 @@ TEST(AdcTests, ADC_Immediate_With_Carry_Overflow)
 
 	chunk.Data[0x100] = 0x69;
 	chunk.Data[0x101] = 0x24;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	cpu.SetMemory(&memory);
 	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
@@ -127,7 +127,7 @@ TEST(AdcTests, ADC_Zeropage_No_Carry)
 
 	chunk.Data[0x100] = 0x65;
 	chunk.Data[0x101] = 0x0A;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x0A] = 0x24;
 
@@ -154,7 +154,7 @@ TEST(AdcTests, ADC_Zeropage_No_Carry_Overflow)
 
 	chunk.Data[0x100] = 0x65;
 	chunk.Data[0x101] = 0x0A;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x0A] = 0x24;
 
@@ -183,7 +183,7 @@ TEST(AdcTests, ADC_Zeropage_With_Carry)
 
 	chunk.Data[0x100] = 0x65;
 	chunk.Data[0x101] = 0x0A;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x0A] = 0x24;
 
@@ -212,7 +212,7 @@ TEST(AdcTests, ADC_Zeropage_With_Carry_Overflow)
 
 	chunk.Data[0x100] = 0x65;
 	chunk.Data[0x101] = 0x0A;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x0A] = 0x24;
 
@@ -244,7 +244,7 @@ TEST(AdcTests, ADC_ZeropageX_No_Carry)
 
 	chunk.Data[0x100] = 0x75;
 	chunk.Data[0x101] = 0x08;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x0A] = 0x24;
 
@@ -273,7 +273,7 @@ TEST(AdcTests, ADC_ZeropageX_No_Carry_Overflow)
 
 	chunk.Data[0x100] = 0x75;
 	chunk.Data[0x101] = 0x08;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x0A] = 0x24;
 
@@ -303,7 +303,7 @@ TEST(AdcTests, ADC_ZeropageX_With_Carry)
 
 	chunk.Data[0x100] = 0x75;
 	chunk.Data[0x101] = 0x08;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x0A] = 0x24;
 
@@ -333,7 +333,7 @@ TEST(AdcTests, ADC_ZeropageX_With_Carry_Overflow)
 
 	chunk.Data[0x100] = 0x75;
 	chunk.Data[0x101] = 0x08;
-	chunk.Data[0x102] = 0xFE;
+	chunk.Data[0x102] = 0xF7;
 
 	chunk.Data[0x0A] = 0x24;
 
@@ -367,7 +367,7 @@ TEST(AdcTests, ADC_Absolute_No_Carry)
 	chunk.Data[0x100] = 0x6D;
 	chunk.Data[0x101] = 0x00;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x200] = 0x24;
 
@@ -396,7 +396,7 @@ TEST(AdcTests, ADC_Absolute_No_Carry_Overflow)
 	chunk.Data[0x100] = 0x6D;
 	chunk.Data[0x101] = 0x00;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x200] = 0x24;
 
@@ -426,7 +426,7 @@ TEST(AdcTests, ADC_Absolute_With_Carry)
 	chunk.Data[0x100] = 0x6D;
 	chunk.Data[0x101] = 0x00;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x200] = 0x24;
 
@@ -456,7 +456,7 @@ TEST(AdcTests, ADC_Absolute_With_Carry_Overflow)
 	chunk.Data[0x100] = 0x6D;
 	chunk.Data[0x101] = 0x00;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x200] = 0x24;
 
@@ -489,7 +489,7 @@ TEST(AdcTests, ADC_AbsoluteX_No_Carry)
 	chunk.Data[0x100] = 0x7D;
 	chunk.Data[0x101] = 0x00;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x202] = 0x24;
 
@@ -519,7 +519,7 @@ TEST(AdcTests, ADC_AbsoluteX_No_Carry_Overflow)
 	chunk.Data[0x100] = 0x7D;
 	chunk.Data[0x101] = 0x00;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x202] = 0x24;
 
@@ -550,7 +550,7 @@ TEST(AdcTests, ADC_AbsoluteX_With_Carry)
 	chunk.Data[0x100] = 0x7D;
 	chunk.Data[0x101] = 0x00;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x202] = 0x24;
 
@@ -581,7 +581,7 @@ TEST(AdcTests, ADC_AbsoluteX_With_Carry_Overflow)
 	chunk.Data[0x100] = 0x7D;
 	chunk.Data[0x101] = 0x00;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x202] = 0x24;
 
@@ -615,7 +615,7 @@ TEST(AdcTests, ADC_AbsoluteY_No_Carry)
 	chunk.Data[0x100] = 0x79;
 	chunk.Data[0x101] = 0x00;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x202] = 0x24;
 
@@ -645,7 +645,7 @@ TEST(AdcTests, ADC_AbsoluteY_No_Carry_Overflow)
 	chunk.Data[0x100] = 0x79;
 	chunk.Data[0x101] = 0x00;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x202] = 0x24;
 
@@ -676,7 +676,7 @@ TEST(AdcTests, ADC_AbsoluteY_With_Carry)
 	chunk.Data[0x100] = 0x79;
 	chunk.Data[0x101] = 0x00;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x202] = 0x24;
 
@@ -707,7 +707,7 @@ TEST(AdcTests, ADC_AbsoluteY_With_Carry_Overflow)
 	chunk.Data[0x100] = 0x79;
 	chunk.Data[0x101] = 0x00;
 	chunk.Data[0x102] = 0x02;
-	chunk.Data[0x103] = 0xFE;
+	chunk.Data[0x103] = 0xF7;
 
 	chunk.Data[0x202] = 0x24;
 

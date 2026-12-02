@@ -26,7 +26,7 @@ namespace nvic
 	constexpr auto NotImplementedOpCode = [](Registers& registers, Signals& signals, Memory& memory)
 		{
 			// 0xFE is used to halt execution in automatic tests
-			if (signals.DataBus != 0xFE)
+			if (signals.DataBus != 0xF7)
 				std::println("OpCode {:02x} is not implemented", signals.DataBus);
 
 			return false;
@@ -81,7 +81,7 @@ namespace nvic
 		m_OpCodes[0x3D] = opcode::Op3D_ANDabsX;
 //		m_OpCodes[0x3E] = opcode::Op3E_ROLabsX;
 		m_OpCodes[0x40] = opcode::Op40_RTI;
-//		m_OpCodes[0x41] = opcode::Op41_EORindX;
+		m_OpCodes[0x41] = opcode::Op41_EORindX;
 		m_OpCodes[0x45] = opcode::Op45_EORzp;
 		m_OpCodes[0x46] = opcode::Op46_LSRzp;
 		m_OpCodes[0x48] = opcode::Op48_PHA;
@@ -192,10 +192,11 @@ namespace nvic
 		m_OpCodes[0xF0] = opcode::OpF0_BEQ;
 		m_OpCodes[0xF1] = opcode::OpF1_SBCindY;
 		m_OpCodes[0xF5] = opcode::OpF5_SBCzpX;
-//		m_OpCodes[0xF6] = opcode::OpF6_INCzpX;
+		m_OpCodes[0xF6] = opcode::OpF6_INCzpX;
 		m_OpCodes[0xF8] = opcode::OpF8_SED;
 		m_OpCodes[0xF9] = opcode::OpF9_SBCabsY;
 		m_OpCodes[0xFD] = opcode::OpFD_SBCabsX;
+		m_OpCodes[0xFE] = opcode::OpFE_INCabsX;
 		m_OpCodes[0xFF] = opcode::OpFF_IRQ;
 	}
 
