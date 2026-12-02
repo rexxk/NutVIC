@@ -1,0 +1,702 @@
+#include <gtest/gtest.h>
+
+#include "cpu/CPU.h"
+#include "cpu/Flags.h"
+#include "cpu/Signals.h"
+#include "memory/Memory.h"
+
+using namespace nvic;
+
+
+TEST(AndTests, AND_Immediate_FF)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x29;
+	chunk.Data[0x101] = 0xFF;
+	chunk.Data[0x102] = 0xFE;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x55);
+}
+
+TEST(AndTests, AND_Immediate_AA)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x29;
+	chunk.Data[0x101] = 0xAA;
+	chunk.Data[0x102] = 0xFE;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x00);
+}
+
+////
+
+TEST(AndTests, AND_Zeropage_FF)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x25;
+	chunk.Data[0x101] = 0x0A;
+	chunk.Data[0x102] = 0xFE;
+
+	chunk.Data[0x0A] = 0xFF;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x55);
+}
+
+TEST(AndTests, AND_Zeropage_AA)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x25;
+	chunk.Data[0x101] = 0x0A;
+	chunk.Data[0x102] = 0xFE;
+
+	chunk.Data[0x0A] = 0xAA;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x00);
+}
+
+////
+
+TEST(AndTests, AND_ZeropageX_FF)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x35;
+	chunk.Data[0x101] = 0x08;
+	chunk.Data[0x102] = 0xFE;
+
+	chunk.Data[0x0A] = 0xFF;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+	registers.X = 0x02;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x55);
+}
+
+TEST(AndTests, AND_ZeropageX_AA)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x35;
+	chunk.Data[0x101] = 0x08;
+	chunk.Data[0x102] = 0xFE;
+
+	chunk.Data[0x0A] = 0xAA;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+	registers.X = 0x02;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x00);
+}
+
+////
+
+TEST(AndTests, AND_Absolute_FF)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x2D;
+	chunk.Data[0x101] = 0x04;
+	chunk.Data[0x102] = 0x02;
+	chunk.Data[0x103] = 0xFE;
+
+	chunk.Data[0x204] = 0xFF;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x55);
+}
+
+TEST(AndTests, AND_Absolute_AA)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x2D;
+	chunk.Data[0x101] = 0x04;
+	chunk.Data[0x102] = 0x02;
+	chunk.Data[0x103] = 0xFE;
+
+	chunk.Data[0x204] = 0xAA;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+	registers.X = 0x02;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x00);
+}
+
+////
+
+TEST(AndTests, AND_AbsoluteX_FF)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x3D;
+	chunk.Data[0x101] = 0x01;
+	chunk.Data[0x102] = 0x02;
+	chunk.Data[0x103] = 0xFE;
+
+	chunk.Data[0x204] = 0xFF;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+	registers.X = 0x03;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x55);
+}
+
+TEST(AndTests, AND_AbsoluteX_Overflow_FF)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x3D;
+	chunk.Data[0x101] = 0xFF;
+	chunk.Data[0x102] = 0x01;
+	chunk.Data[0x103] = 0xFE;
+
+	chunk.Data[0x204] = 0xFF;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+	registers.X = 0x05;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x55);
+}
+
+TEST(AndTests, AND_AbsoluteX_AA)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x3D;
+	chunk.Data[0x101] = 0x01;
+	chunk.Data[0x102] = 0x02;
+	chunk.Data[0x103] = 0xFE;
+
+	chunk.Data[0x204] = 0xAA;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+	registers.X = 0x03;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x00);
+}
+
+TEST(AndTests, AND_AbsoluteX_Overflow_AA)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x3D;
+	chunk.Data[0x101] = 0xFF;
+	chunk.Data[0x102] = 0x01;
+	chunk.Data[0x103] = 0xFE;
+
+	chunk.Data[0x204] = 0xAA;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+	registers.X = 0x05;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x00);
+}
+
+////
+
+TEST(AndTests, AND_AbsoluteY_FF)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x39;
+	chunk.Data[0x101] = 0x01;
+	chunk.Data[0x102] = 0x02;
+	chunk.Data[0x103] = 0xFE;
+
+	chunk.Data[0x204] = 0xFF;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+	registers.Y = 0x03;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x55);
+}
+
+TEST(AndTests, AND_AbsoluteY_Overflow_FF)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x39;
+	chunk.Data[0x101] = 0xFF;
+	chunk.Data[0x102] = 0x01;
+	chunk.Data[0x103] = 0xFE;
+
+	chunk.Data[0x204] = 0xFF;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+	registers.Y = 0x05;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x55);
+}
+
+TEST(AndTests, AND_AbsoluteY_AA)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x39;
+	chunk.Data[0x101] = 0x01;
+	chunk.Data[0x102] = 0x02;
+	chunk.Data[0x103] = 0xFE;
+
+	chunk.Data[0x204] = 0xAA;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+	registers.Y = 0x03;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x00);
+}
+
+TEST(AndTests, AND_AbsoluteY_Overflow_AA)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x39;
+	chunk.Data[0x101] = 0xFF;
+	chunk.Data[0x102] = 0x01;
+	chunk.Data[0x103] = 0xFE;
+
+	chunk.Data[0x204] = 0xAA;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+	registers.Y = 0x05;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x00);
+}
+
+////
+
+TEST(AndTests, AND_IndirectX_FF)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x21;
+	chunk.Data[0x101] = 0x01;
+	chunk.Data[0x102] = 0xFE;
+
+	chunk.Data[0x04] = 0x04;
+	chunk.Data[0x05] = 0x02;
+
+	chunk.Data[0x204] = 0xFF;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+	registers.X = 0x03;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x55);
+}
+
+TEST(AndTests, AND_IndirectX_AA)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x21;
+	chunk.Data[0x101] = 0x01;
+	chunk.Data[0x102] = 0xFE;
+
+	chunk.Data[0x04] = 0x04;
+	chunk.Data[0x05] = 0x02;
+
+	chunk.Data[0x204] = 0xAA;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+	registers.X = 0x03;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x00);
+}
+
+////
+
+TEST(AndTests, AND_IndirectY_FF)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x31;
+	chunk.Data[0x101] = 0x04;
+	chunk.Data[0x102] = 0xFE;
+
+	chunk.Data[0x04] = 0x01;
+	chunk.Data[0x05] = 0x02;
+
+	chunk.Data[0x204] = 0xFF;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+	registers.Y = 0x03;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x55);
+}
+
+TEST(AndTests, AND_IndirectY_Overflow_FF)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x31;
+	chunk.Data[0x101] = 0x04;
+	chunk.Data[0x102] = 0xFE;
+
+	chunk.Data[0x04] = 0xFF;
+	chunk.Data[0x05] = 0x01;
+
+	chunk.Data[0x204] = 0xFF;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+	registers.Y = 0x05;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x55);
+}
+
+TEST(AndTests, AND_IndirectY_AA)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x31;
+	chunk.Data[0x101] = 0x04;
+	chunk.Data[0x102] = 0xFE;
+
+	chunk.Data[0x04] = 0x01;
+	chunk.Data[0x05] = 0x02;
+
+	chunk.Data[0x204] = 0xAA;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+	registers.Y = 0x03;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x00);
+}
+
+TEST(AndTests, AND_IndirectY_Overflow_AA)
+{
+	nvic::Signals signals{};
+	nvic::CPU cpu{ signals };
+	nvic::PLA pla{ signals };
+
+	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
+	nvic::MemoryChunk chunk{};
+	memory.SetChunk(0, 0, chunk);
+
+	chunk.Data[0x100] = 0x31;
+	chunk.Data[0x101] = 0x04;
+	chunk.Data[0x102] = 0xFE;
+
+	chunk.Data[0x04] = 0xFF;
+	chunk.Data[0x05] = 0x01;
+
+	chunk.Data[0x204] = 0xAA;
+
+	auto& registers = cpu.GetRegisters();
+
+	cpu.SetMemory(&memory);
+	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
+
+	registers.PC = 0x0100;
+	registers.A = 0x55;
+	registers.Y = 0x05;
+
+	while (cpu.Execute());
+
+	ASSERT_EQ(cpu.GetRegisters().A, 0x00);
+}
