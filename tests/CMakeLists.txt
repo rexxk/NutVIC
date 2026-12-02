@@ -15,6 +15,9 @@ add_executable(cpu_tests
 	inc_tests.cpp
 	inx_tests.cpp
 	iny_tests.cpp
+	lda_tests.cpp
+	ldx_tests.cpp
+	ldy_tests.cpp
 )
 
 
