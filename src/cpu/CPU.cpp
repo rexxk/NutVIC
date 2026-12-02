@@ -171,7 +171,7 @@ namespace nvic
 		m_OpCodes[0xCE] = opcode::OpCE_DECabs;
 		m_OpCodes[0xD0] = opcode::OpD0_BNE;
 		m_OpCodes[0xD1] = opcode::OpD1_CMPindY;
-//		m_OpCodes[0xD5] = opcode::OpD5_CMPzpX;
+		m_OpCodes[0xD5] = opcode::OpD5_CMPzpX;
 //		m_OpCodes[0xD6] = opcode::OpD6_DECzpX;
 		m_OpCodes[0xD8] = opcode::OpD8_CLD;
 		m_OpCodes[0xD9] = opcode::OpD9_CMPabsY;

@@ -4,6 +4,8 @@ add_executable(cpu_tests
 	adc_tests.cpp
 	and_tests.cpp
 	asl_tests.cpp
+	bit_tests.cpp
+	cmp_tests.cpp
 )
 
 
