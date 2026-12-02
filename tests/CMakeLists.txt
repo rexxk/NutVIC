@@ -18,6 +18,7 @@ add_executable(cpu_tests
 	lda_tests.cpp
 	ldx_tests.cpp
 	ldy_tests.cpp
+	lsr_tests.cpp
 )
 
 

@@ -573,64 +573,64 @@ namespace nvic
 			{
 				switch (signals.ExecutionCycle++)
 				{
-				case 0:
-				{
-					signals.AddressBus = registers.PC++;
-					memory.Read();
-					registers.BaseAddressLow = signals.DataBus;
+					case 0:
+					{
+						signals.AddressBus = registers.PC++;
+						memory.Read();
+						registers.BaseAddressLow = signals.DataBus;
 
-					return true;
-				}
+						return true;
+					}
 
-				case 1:
-				{
-					signals.AddressBus = registers.PC++;
-					memory.Read();
-					registers.BaseAddressHigh = signals.DataBus;
+					case 1:
+					{
+						signals.AddressBus = registers.PC++;
+						memory.Read();
+						registers.BaseAddressHigh = signals.DataBus;
 
-					return true;
-				}
+						return true;
+					}
 
-				case 2:
-				{
-					signals.AddressBus = registers.BaseAddress;
-					memory.Read();
-					registers.InternalRegister8 = signals.DataBus;
+					case 2:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+						registers.InternalRegister8 = signals.DataBus;
 
-					return true;
-				}
+						return true;
+					}
 
-				case 3:
-				{
-					signals.AddressBus = registers.BaseAddress;
-					memory.Write();
+					case 3:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Write();
 
-					if (registers.InternalRegister8 & 0x01)
-						registers.Flags |= Flag_Carry;
-					else
-						registers.Flags &= ~Flag_Carry;
+						if (registers.InternalRegister8 & 0x01)
+							registers.Flags |= Flag_Carry;
+						else
+							registers.Flags &= ~Flag_Carry;
 
-					registers.InternalRegister8 >>= 1;
+						registers.InternalRegister8 >>= 1;
 
-					return true;
-				}
+						return true;
+					}
 
-				case 4:
-				{
-					signals.AddressBus = registers.BaseAddress;
-					signals.DataBus = registers.InternalRegister8;
-					memory.Write();
+					case 4:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						signals.DataBus = registers.InternalRegister8;
+						memory.Write();
 
-					if (registers.InternalRegister8 == 0)
-						registers.Flags |= Flag_Zero;
-					else
-						registers.Flags &= ~Flag_Zero;
+						if (registers.InternalRegister8 == 0)
+							registers.Flags |= Flag_Zero;
+						else
+							registers.Flags &= ~Flag_Zero;
 
-					registers.Flags &= 0x7F;
+						registers.Flags &= 0x7F;
 
-					signals.Executing = false;
-					return true;
-				}
+						signals.Executing = false;
+						return true;
+					}
 				}
 
 				return true;
@@ -695,6 +695,88 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						signals.DataBus = registers.InternalRegister8;
 						memory.Write();
+
+						signals.Executing = false;
+						return true;
+					}
+				}
+
+				return true;
+			};
+
+		constexpr auto Op5E_LSRabsX = [](Registers& registers, Signals& signals, Memory& memory)
+			{
+				switch (signals.ExecutionCycle++)
+				{
+					case 0:
+					{
+						signals.AddressBus = registers.PC++;
+						memory.Read();
+						registers.BaseAddressLow = signals.DataBus;
+
+						return true;
+					}
+
+					case 1:
+					{
+						signals.AddressBus = registers.PC++;
+						memory.Read();
+						registers.BaseAddressHigh = signals.DataBus;
+
+						registers.InternalRegister = registers.BaseAddressLow + registers.X;
+
+						return true;
+					}
+
+					case 2:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+
+						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
+
+						if (registers.InternalRegister & 0x100)
+							registers.BaseAddressHigh++;
+
+						return true;
+					}
+
+					case 3:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+						registers.InternalRegister8 = signals.DataBus;
+
+						return true;
+					}
+
+					case 4:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Write();
+
+						if (registers.InternalRegister8 & 0x01)
+							registers.Flags |= Flag_Carry;
+						else
+							registers.Flags &= ~Flag_Carry;
+
+						registers.InternalRegister8 >>= 1;
+
+						return true;
+					}
+
+					case 5:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						signals.DataBus = registers.InternalRegister8;
+						memory.Write();
+
+						if (registers.InternalRegister8 == 0)
+							registers.Flags |= Flag_Zero;
+						else
+							registers.Flags &= ~Flag_Zero;
+
+						registers.Flags &= 0x7F;
 
 						signals.Executing = false;
 						return true;
