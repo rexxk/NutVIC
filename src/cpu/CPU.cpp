@@ -52,11 +52,12 @@ namespace nvic
 		m_OpCodes[0x0E] = opcode::Op0E_ASLabs;
 		m_OpCodes[0x10] = opcode::Op10_BPL;
 		m_OpCodes[0x11] = opcode::Op11_ORAindY;
+//		m_OpCodes[0x13] = ...;						// INVALID
 		m_OpCodes[0x15] = opcode::Op15_ORAzpX;
 		m_OpCodes[0x16] = opcode::Op16_ASLzpX;
 		m_OpCodes[0x18] = opcode::Op18_CLC;
-//		m_OpCodes[0x19] = opcode::Op19_ORAabsY;
-//		m_OpCodes[0x1D] = opcode::Op1D_ORAabsX;
+		m_OpCodes[0x19] = opcode::Op19_ORAabsY;
+		m_OpCodes[0x1D] = opcode::Op1D_ORAabsX;
 		m_OpCodes[0x1E] = opcode::Op1E_ASLabsX;
 		m_OpCodes[0x20] = opcode::Op20_JSR;
 		m_OpCodes[0x21] = opcode::Op21_ANDindX;
