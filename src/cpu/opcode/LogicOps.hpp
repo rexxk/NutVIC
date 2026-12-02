@@ -189,6 +189,143 @@ namespace nvic
 				return true;
 			};
 
+		constexpr auto Op11_ORAindY = [](Registers& registers, Signals& signals, Memory& memory)
+			{
+				switch (signals.ExecutionCycle++)
+				{
+					case 0:
+					{
+						registers.BaseAddressHigh = 0;
+						signals.AddressBus = registers.PC++;
+						memory.Read();
+						registers.BaseAddressLow = signals.DataBus;
+
+						return true;
+					}
+
+					case 1:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+						registers.InternalRegister = signals.DataBus;
+
+						return true;
+					}
+
+					case 2:
+					{
+						signals.AddressBus = registers.BaseAddress + 1;
+						memory.Read();
+						registers.InternalRegister += signals.DataBus << 8;
+
+						registers.BaseAddress = registers.InternalRegister;
+						registers.InternalRegister = registers.BaseAddressLow + registers.Y;
+						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
+
+						return true;
+					}
+
+					case 3:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+
+						if (registers.InternalRegister & 0x100)
+							return true;
+
+						registers.A = registers.A | signals.DataBus;
+
+						if (registers.A == 0)
+							registers.Flags |= Flag_Zero;
+						else
+							registers.Flags &= ~Flag_Zero;
+
+						if (registers.A & 0x80)
+							registers.Flags |= Flag_Negative;
+						else
+							registers.Flags &= ~Flag_Negative;
+
+						signals.Executing = false;
+						return true;
+					}
+
+					case 4:
+					{
+						registers.BaseAddressHigh++;
+
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+
+						registers.A = registers.A | signals.DataBus;
+
+						if (registers.A == 0)
+							registers.Flags |= Flag_Zero;
+						else
+							registers.Flags &= ~Flag_Zero;
+
+						if (registers.A & 0x80)
+							registers.Flags |= Flag_Negative;
+						else
+							registers.Flags &= ~Flag_Negative;
+
+						signals.Executing = false;
+						return true;
+					}
+				}
+
+				return true;
+			};
+
+		constexpr auto Op15_ORAzpX = [](Registers& registers, Signals& signals, Memory& memory)
+			{
+				switch (signals.ExecutionCycle++)
+				{
+					case 0:
+					{
+						registers.BaseAddressHigh = 0;
+						signals.AddressBus = registers.PC++;
+						memory.Read();
+						registers.BaseAddressLow = signals.DataBus;
+
+						return true;
+					}
+
+					case 1:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+
+						registers.BaseAddressLow += registers.X;
+
+						return true;
+					}
+
+					case 2:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+						signals.DataBus;
+
+						registers.A = registers.A | signals.DataBus;
+
+						if (registers.A == 0)
+							registers.Flags |= Flag_Zero;
+						else
+							registers.Flags &= ~Flag_Zero;
+
+						if (registers.A & 0x80)
+							registers.Flags |= Flag_Negative;
+						else
+							registers.Flags &= ~Flag_Negative;
+
+						signals.Executing = false;
+						return true;
+					}
+				}
+
+				return true;
+			};
+
 		constexpr auto Op21_ANDindX = [](Registers& registers, Signals& signals, Memory& memory)
 			{
 				switch (signals.ExecutionCycle++)
@@ -475,14 +612,91 @@ namespace nvic
 						memory.Read();
 						registers.InternalRegister += signals.DataBus << 8;
 
-						registers.InternalRegister += registers.Y;
+						registers.BaseAddress = registers.InternalRegister;
+						registers.InternalRegister = registers.BaseAddressLow + registers.Y;
+						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
 
 						return true;
 					}
 
 					case 3:
 					{
-						signals.AddressBus = registers.InternalRegister;
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+
+						if (registers.InternalRegister & 0x100)
+							return true;
+
+						registers.A = registers.A & signals.DataBus;
+
+						if (registers.A == 0)
+							registers.Flags |= Flag_Zero;
+						else
+							registers.Flags &= ~Flag_Zero;
+
+						if (registers.A & 0x80)
+							registers.Flags |= Flag_Negative;
+						else
+							registers.Flags &= ~Flag_Negative;
+
+						signals.Executing = false;
+						return true;
+					}
+
+					case 4:
+					{
+						registers.BaseAddressHigh++;
+
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+
+						registers.A = registers.A & signals.DataBus;
+
+						if (registers.A == 0)
+							registers.Flags |= Flag_Zero;
+						else
+							registers.Flags &= ~Flag_Zero;
+
+						if (registers.A & 0x80)
+							registers.Flags |= Flag_Negative;
+						else
+							registers.Flags &= ~Flag_Negative;
+
+						signals.Executing = false;
+						return true;
+					}
+				}
+
+				return true;
+			};
+
+		constexpr auto Op35_ANDzpX = [](Registers& registers, Signals& signals, Memory& memory)
+			{
+				switch (signals.ExecutionCycle++)
+				{
+					case 0:
+					{
+						registers.BaseAddressHigh = 0;
+						signals.AddressBus = registers.PC++;
+						memory.Read();
+						registers.BaseAddressLow = signals.DataBus;
+
+						return true;
+					}
+
+					case 1:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+
+						registers.BaseAddressLow += registers.X;
+
+						return true;
+					}
+
+					case 2:
+					{
+						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						signals.DataBus;
 
@@ -714,6 +928,143 @@ namespace nvic
 						signals.AddressBus = registers.PC++;
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
+
+						return true;
+					}
+
+					case 2:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+						signals.DataBus;
+
+						registers.A = registers.A ^ signals.DataBus;
+
+						if (registers.A == 0)
+							registers.Flags |= Flag_Zero;
+						else
+							registers.Flags &= ~Flag_Zero;
+
+						if (registers.A & 0x80)
+							registers.Flags |= Flag_Negative;
+						else
+							registers.Flags &= ~Flag_Negative;
+
+						signals.Executing = false;
+						return true;
+					}
+				}
+
+				return true;
+			};
+
+		constexpr auto Op51_EORindY = [](Registers& registers, Signals& signals, Memory& memory)
+			{
+				switch (signals.ExecutionCycle++)
+				{
+					case 0:
+					{
+						registers.BaseAddressHigh = 0;
+						signals.AddressBus = registers.PC++;
+						memory.Read();
+						registers.BaseAddressLow = signals.DataBus;
+
+						return true;
+					}
+
+					case 1:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+						registers.InternalRegister = signals.DataBus;
+
+						return true;
+					}
+
+					case 2:
+					{
+						signals.AddressBus = registers.BaseAddress + 1;
+						memory.Read();
+						registers.InternalRegister += signals.DataBus << 8;
+
+						registers.BaseAddress = registers.InternalRegister;
+						registers.InternalRegister = registers.BaseAddressLow + registers.Y;
+						registers.BaseAddressLow = registers.InternalRegister & 0xFF;
+
+						return true;
+					}
+
+					case 3:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+
+						if (registers.InternalRegister & 0x100)
+							return true;
+
+						registers.A = registers.A ^ signals.DataBus;
+
+						if (registers.A == 0)
+							registers.Flags |= Flag_Zero;
+						else
+							registers.Flags &= ~Flag_Zero;
+
+						if (registers.A & 0x80)
+							registers.Flags |= Flag_Negative;
+						else
+							registers.Flags &= ~Flag_Negative;
+
+						signals.Executing = false;
+						return true;
+					}
+
+					case 4:
+					{
+						registers.BaseAddressHigh++;
+
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+
+						registers.A = registers.A ^ signals.DataBus;
+
+						if (registers.A == 0)
+							registers.Flags |= Flag_Zero;
+						else
+							registers.Flags &= ~Flag_Zero;
+
+						if (registers.A & 0x80)
+							registers.Flags |= Flag_Negative;
+						else
+							registers.Flags &= ~Flag_Negative;
+
+						signals.Executing = false;
+						return true;
+					}
+				}
+
+				return true;
+			};
+
+		constexpr auto Op55_EORzpX = [](Registers& registers, Signals& signals, Memory& memory)
+			{
+				switch (signals.ExecutionCycle++)
+				{
+					case 0:
+					{
+						registers.BaseAddressHigh = 0;
+						signals.AddressBus = registers.PC++;
+						memory.Read();
+						registers.BaseAddressLow = signals.DataBus;
+
+						return true;
+					}
+
+					case 1:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+
+						registers.BaseAddressLow += registers.X;
 
 						return true;
 					}

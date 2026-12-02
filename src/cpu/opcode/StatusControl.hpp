@@ -179,9 +179,25 @@ namespace nvic
 				return true;
 			};
 
+		constexpr auto OpB8_CLV = [](Registers& registers, Signals& signals, Memory& memory)
+			{
+				registers.Flags &= ~Flag_Overflow;
+
+				signals.Executing = false;
+				return true;
+			};
+
 		constexpr auto OpD8_CLD = [](Registers& registers, Signals& signals, Memory& memory)
 			{
 				registers.Flags &= ~Flag_Decimal;
+
+				signals.Executing = false;
+				return true;
+			};
+
+		constexpr auto OpF8_SED = [](Registers& registers, Signals& signals, Memory& memory)
+			{
+				registers.Flags |= Flag_Decimal;
 
 				signals.Executing = false;
 				return true;
