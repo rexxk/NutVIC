@@ -749,14 +749,14 @@ namespace nvic
 						registers.BaseAddressHigh++;
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
-						registers.A = signals.DataBus;
+						registers.Y = signals.DataBus;
 
-						if (registers.A == 0)
+						if (registers.Y == 0)
 							registers.Flags |= Flag_Zero;
 						else
 							registers.Flags &= ~Flag_Zero;
 
-						if (registers.A & 0x80)
+						if (registers.Y & 0x80)
 							registers.Flags |= Flag_Negative;
 						else
 							registers.Flags &= ~Flag_Negative;
