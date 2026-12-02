@@ -19,6 +19,8 @@ add_executable(cpu_tests
 	ldx_tests.cpp
 	ldy_tests.cpp
 	lsr_tests.cpp
+	ora_tests.cpp
+	rol_tests.cpp
 )
 
 
