@@ -21,6 +21,7 @@ add_executable(cpu_tests
 	lsr_tests.cpp
 	ora_tests.cpp
 	rol_tests.cpp
+	ror_tests.cpp
 )
 
 

@@ -894,7 +894,7 @@ namespace nvic
 					{
 						signals.AddressBus = registers.PC++;
 						memory.Read();
-						registers.BaseAddressHigh = signals.DataBus << 8;
+						registers.BaseAddressHigh = signals.DataBus;
 
 						return true;
 					}
