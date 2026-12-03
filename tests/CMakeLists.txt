@@ -23,6 +23,9 @@ add_executable(cpu_tests
 	rol_tests.cpp
 	ror_tests.cpp
 	sbc_tests.cpp
+	sta_tests.cpp
+	stx_tests.cpp
+	sty_tests.cpp
 )
 
 
