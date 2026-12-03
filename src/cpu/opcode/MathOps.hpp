@@ -1378,7 +1378,7 @@ namespace nvic
 							memory.Read();
 							registers.BaseAddressHigh = signals.DataBus;
 
-							registers.InternalRegister = registers.BaseAddressLow + registers.Y;
+							registers.InternalRegister = registers.BaseAddressLow + registers.X;
 
 							return true;
 						}
