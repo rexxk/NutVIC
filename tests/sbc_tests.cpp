@@ -674,7 +674,7 @@ TEST(SbcTests, SBC_AbsoluteX_With_Carry_Negative)
 
 	ASSERT_EQ(registers.A, 0xDB);
 	ASSERT_EQ(registers.Flags & Flag_Carry, 0);
-	ASSERT_EQ(registers.Flags & Flag_Negative, Flag_Negative);D
+	ASSERT_EQ(registers.Flags & Flag_Negative, Flag_Negative);
 	ASSERT_EQ(registers.Flags & Flag_Overflow, 0);
 }
 
