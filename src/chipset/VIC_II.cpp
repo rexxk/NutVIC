@@ -56,14 +56,20 @@ namespace nvic
 		0xffadadad,			// Bright grey
 	};
 
-	VIC_II::VIC_II(MemoryChunk& ioMemory, MemoryChunk& charrom, std::array<nvic::MemoryChunk, 16>& ram, Signals& signals, Registers& registers)
-		: m_IOMemory(ioMemory), m_CharROM(charrom), m_RAM(ram), m_Signals(signals), m_Registers(registers)
+	VIC_II::VIC_II(Memory& memory, Signals& signals, Registers& registers)
+		: m_Memory(memory), m_Signals(signals), m_Registers(registers)
 	{
 		// Set default values
-		m_IOMemory.Data[VIC_ControlRegister1] = 0x9B;
-		m_IOMemory.Data[VIC_ControlRegister2] = 0x08;
-		m_IOMemory.Data[VIC_MemoryPointers] = 0x14;
-		m_IOMemory.Data[VIC_InterruptRegister] = 0x0F;
+//		m_IOMemory.Data[VIC_ControlRegister1] = 0x9B;
+//		m_IOMemory.Data[VIC_ControlRegister2] = 0x08;
+//		m_IOMemory.Data[VIC_MemoryPointers] = 0x14;
+//		m_IOMemory.Data[VIC_InterruptRegister] = 0x0F;
+
+		auto ioMemory = m_Memory.GetChunks().at(0xD)[2];
+		ioMemory->Data[VIC_ControlRegister1] = 0x9B;
+		ioMemory->Data[VIC_ControlRegister2] = 0x08;
+		ioMemory->Data[VIC_MemoryPointers] = 0x14;
+		ioMemory->Data[VIC_InterruptRegister] = 0x0F;
 
 		m_CData.resize(40);
 	
@@ -84,16 +90,17 @@ namespace nvic
 		// - Keep c-access and g-access data
 		// - Move bad line code into standard line code to keep sync
 
-		auto& vicControlRegister1 = m_IOMemory.Data[VIC_ControlRegister1];
-		auto& vicInterruptRegister = m_IOMemory.Data[VIC_InterruptRegister];
-		auto& vicInterruptEnabled = m_IOMemory.Data[VIC_InterruptEnabled];
-		auto& vicMemoryPointers = m_IOMemory.Data[VIC_MemoryPointers];
-		auto& vicControlRegister2 = m_IOMemory.Data[VIC_ControlRegister2];
+		auto* ioMemory = m_Memory.GetChunks().at(0xD)[2];
+		auto& vicControlRegister1 = ioMemory->Data[VIC_ControlRegister1];
+		auto& vicInterruptRegister = ioMemory->Data[VIC_InterruptRegister];
+		auto& vicInterruptEnabled = ioMemory->Data[VIC_InterruptEnabled];
+		auto& vicMemoryPointers = ioMemory->Data[VIC_MemoryPointers];
+		auto& vicControlRegister2 = ioMemory->Data[VIC_ControlRegister2];
 
-		std::uint8_t borderColorIndex = m_IOMemory.Data[VIC_BorderColor] & 0x0F;
-		std::uint8_t backgroundColorIndex1 = m_IOMemory.Data[VIC_BackgroundColor0] & 0x0F;
-		std::uint8_t backgroundColorIndex2 = m_IOMemory.Data[VIC_BackgroundColor1] & 0x0F;
-		std::uint8_t backgroundColorIndex3 = m_IOMemory.Data[VIC_BackgroundColor2] & 0x0F;
+		std::uint8_t borderColorIndex = ioMemory->Data[VIC_BorderColor] & 0x0F;
+		std::uint8_t backgroundColorIndex1 = ioMemory->Data[VIC_BackgroundColor0] & 0x0F;
+		std::uint8_t backgroundColorIndex2 = ioMemory->Data[VIC_BackgroundColor1] & 0x0F;
+		std::uint8_t backgroundColorIndex3 = ioMemory->Data[VIC_BackgroundColor2] & 0x0F;
 
 		bool screenEnable = vicControlRegister1 & 0x10;
 
@@ -104,9 +111,9 @@ namespace nvic
 
 		if (m_Signals.VIC_WriteD019)
 		{
-			if (m_IOMemory.Data[VIC_InterruptRegister] & 0x80)
+			if (ioMemory->Data[VIC_InterruptRegister] & 0x80)
 			{
-				m_IOMemory.Data[VIC_InterruptRegister] = 0;
+				ioMemory->Data[VIC_InterruptRegister] = 0;
 			}
 
 			m_Signals.VIC_WriteD019 = false;
@@ -186,9 +193,9 @@ namespace nvic
 				m_RasterLine = 0;
 
 			if (m_RasterLine & 0x100)
-				m_IOMemory.Data[VIC_ControlRegister1] |= (1 << 7);
+				ioMemory->Data[VIC_ControlRegister1] |= (1 << 7);
 			else
-				m_IOMemory.Data[VIC_ControlRegister1] &= ~(1 << 7);
+				ioMemory->Data[VIC_ControlRegister1] &= ~(1 << 7);
 
 			if (((m_RasterLine + m_RasterInterruptOffset) == m_RasterInterruptLine) && (vicInterruptEnabled & 0x01))
 				vicInterruptRegister |= 0x81;
@@ -218,14 +225,19 @@ namespace nvic
 					// Adjust for current VIC bank
 					m_CAddress += BankAddress[m_RAMSelect];
 
-					std::uint8_t cChunk = m_CAddress >> 12;
-					std::uint16_t cAddress = m_CAddress & 0x0FFF;
+//					std::uint8_t cChunk = m_CAddress >> 12;
+//					std::uint16_t cAddress = m_CAddress & 0x0FFF;
 
 					// Read out the location of the 8x8/4x8 chunk in character/data memory
 //					if (cChunk == ((BankAddress[m_RAMSelect] >> 12) + 1) && !(m_RAMSelect & 0x01))
 //						m_CData[m_VideoMemoryLineIndex] = m_CharROM.Data[cAddress];
 //					else
-					m_CData[m_VideoMemoryLineIndex] = m_RAM.at(cChunk).Data[cAddress] + ((m_IOMemory.Data[0x800 + m_VideoCounter] & 0x0F) << 8);
+//					m_CData[m_VideoMemoryLineIndex] = m_RAM.at(cChunk).Data[cAddress] + ((m_IOMemory.Data[0x800 + m_VideoCounter] & 0x0F) << 8);
+
+					m_Signals.AddressBus = m_CAddress;
+					m_Memory.Read();
+
+					m_CData[m_VideoMemoryLineIndex] = m_Signals.DataBus + ((ioMemory->Data[0x800 + m_VideoCounter] & 0x0F) << 8);
 				}
 
 				if ((m_RasterLine >= UpperDisplayRasterLinePAL) && (m_RasterLine <= LowerDisplayRasterLinePAL) && screenEnable && m_VisibleRasterLine)
@@ -242,15 +254,17 @@ namespace nvic
 
 							std::uint8_t color = (m_CData[m_VideoMemoryLineIndex] >> 8) & 0xF;
 
-							std::uint8_t gChunk = gAddress >> 12;
-							gAddress &= 0x0FFF;
+//							std::uint8_t gChunk = gAddress >> 12;
+//							gAddress &= 0x0FFF;
 
-							std::uint8_t gData{};
+//							if ((gChunk == ((BankAddress[m_RAMSelect] >> 12) + 1)) && !(m_RAMSelect & 0x01))
+//								gData = m_CharROM.Data[gAddress];
+//							else
+//								gData = m_RAM.at(gChunk).Data[gAddress];
 
-							if ((gChunk == ((BankAddress[m_RAMSelect] >> 12) + 1)) && !(m_RAMSelect & 0x01))
-								gData = m_CharROM.Data[gAddress];
-							else
-								gData = m_RAM.at(gChunk).Data[gAddress];
+							m_Signals.AddressBus = gAddress;
+							m_Memory.Read();
+							std::uint8_t gData = m_Signals.DataBus;
 
 							// Draw character for the current raster line
 							for (std::uint8_t i = 0; i < 8; i++)
@@ -268,15 +282,17 @@ namespace nvic
 							gAddress |= (m_CData[m_VideoMemoryLineIndex] & 0xFF) << 3;
 							gAddress |= (m_RowCounter & 0x07);
 
-							std::uint8_t gChunk = gAddress >> 12;
-							gAddress &= 0x0FFF;
+//							std::uint8_t gChunk = gAddress >> 12;
+//							gAddress &= 0x0FFF;
 
-							std::uint8_t gData{};
+							m_Signals.AddressBus = gAddress;
+							m_Memory.Read();
+							std::uint8_t gData = m_Signals.DataBus;
 
-							if ((gChunk == ((BankAddress[m_RAMSelect] >> 12) + 1)) && !(m_RAMSelect & 0x01))
-								gData = m_CharROM.Data[gAddress];
-							else
-								gData = m_RAM.at(gChunk).Data[gAddress];
+//							if ((gChunk == ((BankAddress[m_RAMSelect] >> 12) + 1)) && !(m_RAMSelect & 0x01))
+//								gData = m_CharROM.Data[gAddress];
+//							else
+//								gData = m_RAM.at(gChunk).Data[gAddress];
 
 							std::uint8_t color;
 
@@ -316,11 +332,14 @@ namespace nvic
 							gAddress |= ((m_RowCounter + m_RasterAdjust) & 0x07);
 							gAddress += BankAddress[m_RAMSelect];
 
-							std::uint8_t gChunk = gAddress >> 12;
-							gAddress &= 0x0FFF;
+							m_Signals.AddressBus = gAddress;
+							m_Memory.Read();
+							std::uint8_t gData = m_Signals.DataBus;
 
-							std::uint8_t gData{};
-							gData = m_RAM.at(gChunk).Data[gAddress];
+//							std::uint8_t gChunk = gAddress >> 12;
+//							gAddress &= 0x0FFF;
+
+//							gData = m_RAM.at(gChunk).Data[gAddress];
 
 							std::uint8_t color1 = (m_CData[m_VideoMemoryLineIndex] >> 4) & 0x0F;
 							std::uint8_t color0 = (m_CData[m_VideoMemoryLineIndex] >> 0) & 0x0F;
@@ -346,15 +365,17 @@ namespace nvic
 							std::uint8_t color01 = (m_CData[m_VideoMemoryLineIndex] >> 4) & 0x0F;
 							std::uint8_t color10 = (m_CData[m_VideoMemoryLineIndex] >> 0) & 0x0F;
 
-							std::uint8_t gChunk = gAddress >> 12;
-							gAddress &= 0x0FFF;
+//							std::uint8_t gChunk = gAddress >> 12;
+//							gAddress &= 0x0FFF;
 
-							std::uint8_t gData{};
+							m_Signals.AddressBus = gAddress;
+							m_Memory.Read();
+							std::uint8_t gData = m_Signals.DataBus;
 
 //							if ((gChunk == ((BankAddress[m_RAMSelect] >> 12) + 1)) && !(m_RAMSelect & 0x01))
 //								gData = m_CharROM.Data[gAddress];
 //							else
-								gData = m_RAM.at(gChunk).Data[gAddress];
+//								gData = m_RAM.at(gChunk).Data[gAddress];
 
 							// Draw character for the current raster line
 							for (std::uint8_t i = 0; i < 4; i++)
@@ -406,17 +427,19 @@ namespace nvic
 		if (m_CycleCounter > 62)
 			m_CycleCounter = 0;
 
-		m_IOMemory.Data[VIC_RasterCounter] = static_cast<std::uint8_t>(m_RasterLine & 0xFF);
+		ioMemory->Data[VIC_RasterCounter] = static_cast<std::uint8_t>(m_RasterLine & 0xFF);
 
 		m_PendingInterrupt = vicInterruptRegister & 0x80;
 	}
 
 	auto VIC_II::Update() -> void
 	{
-		// Invert select
-		m_RAMSelect = 3 - m_IOMemory.Data[VIC_MemoryBankRegister] & VIC_MemoryBanks;
+		auto& ioMemory = m_Memory.GetChunks().at(0xD)[2];
 
-		m_BaseAddress = m_IOMemory.Data[VIC_MemoryPointers];
+		// Invert select
+		m_RAMSelect = 3 - ioMemory->Data[VIC_MemoryBankRegister] & VIC_MemoryBanks;
+
+		m_BaseAddress = ioMemory->Data[VIC_MemoryPointers];
 	}
 
 }

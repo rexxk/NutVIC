@@ -43,6 +43,9 @@ namespace nvic
 
 		constexpr auto Op18_CLC = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				registers.Flags &= ~Flag_Carry;
 
 				signals.Executing = false;
@@ -86,6 +89,9 @@ namespace nvic
 
 		constexpr auto Op38_SEC = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				registers.Flags |= Flag_Carry;
 
 				signals.Executing = false;
@@ -121,6 +127,9 @@ namespace nvic
 
 		constexpr auto Op58_CLI = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				registers.Flags &= ~Flag_Interrupt;
 
 				signals.Executing = false;
@@ -153,6 +162,9 @@ namespace nvic
 
 					case 2:
 					{
+						signals.AddressBus = registers.PC;
+						memory.Read();
+
 						if (registers.A == 0)
 							registers.Flags |= Flag_Zero;
 						else
@@ -173,6 +185,9 @@ namespace nvic
 
 		constexpr auto Op78_SEI = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				registers.Flags |= Flag_Interrupt;
 
 				signals.Executing = false;
@@ -181,6 +196,9 @@ namespace nvic
 
 		constexpr auto OpB8_CLV = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				registers.Flags &= ~Flag_Overflow;
 
 				signals.Executing = false;
@@ -189,6 +207,9 @@ namespace nvic
 
 		constexpr auto OpD8_CLD = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				registers.Flags &= ~Flag_Decimal;
 
 				signals.Executing = false;
@@ -197,6 +218,9 @@ namespace nvic
 
 		constexpr auto OpF8_SED = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				registers.Flags |= Flag_Decimal;
 
 				signals.Executing = false;

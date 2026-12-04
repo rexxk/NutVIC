@@ -14,6 +14,9 @@ namespace nvic
 
 		constexpr auto Op8A_TXA = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				registers.A = registers.X;
 
 				if (registers.A == 0)
@@ -32,6 +35,9 @@ namespace nvic
 
 		constexpr auto Op98_TYA = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				registers.A = registers.Y;
 
 				if (registers.A == 0)
@@ -50,6 +56,9 @@ namespace nvic
 
 		constexpr auto Op9A_TXS = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				signals.ExecutionCycle++;
 
 				registers.StackPointer = registers.X;
@@ -60,6 +69,9 @@ namespace nvic
 
 		constexpr auto OpA8_TAY = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				registers.Y = registers.A;
 
 				if (registers.Y == 0)
@@ -78,6 +90,9 @@ namespace nvic
 
 		constexpr auto OpAA_TAX = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				registers.X = registers.A;
 
 				if (registers.X == 0)
@@ -96,6 +111,9 @@ namespace nvic
 
 		constexpr auto OpBA_TSX = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				registers.X = registers.StackPointer;
 
 				if (registers.X == 0)

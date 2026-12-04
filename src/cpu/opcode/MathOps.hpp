@@ -472,6 +472,7 @@ namespace nvic
 
 					case 2:
 					{
+						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						registers.InternalRegister8--;
 
@@ -504,6 +505,9 @@ namespace nvic
 
 		constexpr auto OpC8_INY = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				registers.Y++;
 
 				if (registers.Y == 0)
@@ -522,6 +526,9 @@ namespace nvic
 
 		constexpr auto OpCA_DEX = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				registers.X--;
 
 				if (registers.X == 0)
@@ -637,6 +644,7 @@ namespace nvic
 
 					case 3:
 					{
+						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						registers.InternalRegister8--;
 
@@ -821,6 +829,7 @@ namespace nvic
 
 					case 2:
 					{
+						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						registers.InternalRegister8++;
 
@@ -853,6 +862,9 @@ namespace nvic
 
 		constexpr auto OpE8_INX = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				registers.X++;
 
 				if (registers.X == 0)
@@ -1229,6 +1241,7 @@ namespace nvic
 
 						case 3:
 						{
+							signals.AddressBus = registers.BaseAddress;
 							memory.Read();
 							registers.InternalRegister8++;
 

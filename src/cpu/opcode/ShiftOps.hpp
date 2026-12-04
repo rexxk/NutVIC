@@ -76,6 +76,9 @@ namespace nvic
 
 		constexpr auto Op0A_ASL = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				if (registers.A & 0x80)
 					registers.Flags |= Flag_Carry;
 				else
@@ -392,6 +395,9 @@ namespace nvic
 
 		constexpr auto Op2A_ROL = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				std::uint8_t oldCarry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
 				
 				if (registers.A & 0x80)
@@ -551,6 +557,9 @@ namespace nvic
 
 		constexpr auto Op4A_LSR = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				if (registers.A & 0x01)
 					registers.Flags |= Flag_Carry;
 				else
@@ -853,6 +862,9 @@ namespace nvic
 
 		constexpr auto Op6A_ROR = [](Registers& registers, Signals& signals, Memory& memory)
 			{
+				signals.AddressBus = registers.PC;
+				memory.Read();
+
 				std::uint8_t oldCarry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
 
 				if (registers.A & 0x01)

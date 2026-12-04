@@ -73,7 +73,7 @@ namespace nvic
 	class VIC_II
 	{
 	public:
-		VIC_II(MemoryChunk& ioMemory, MemoryChunk& charrom, std::array<nvic::MemoryChunk, 16>& ram, Signals& signals, Registers& registers);
+		VIC_II(Memory& memory, Signals& signals, Registers& registers);
 
 		auto Execute() -> void;
 
@@ -87,9 +87,7 @@ namespace nvic
 		auto PendingInterrupt() const -> bool { return m_PendingInterrupt; }
 
 	private:
-		MemoryChunk& m_IOMemory;
-		MemoryChunk& m_CharROM;
-		std::array<nvic::MemoryChunk, 16>& m_RAM;
+		Memory& m_Memory;
 
 		Registers& m_Registers;
 		Signals& m_Signals;

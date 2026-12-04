@@ -499,7 +499,6 @@ namespace nvic
 					{
 						signals.AddressBus = registers.InternalRegister;
 						memory.Read();
-						signals.DataBus;
 
 						registers.A = registers.A & signals.DataBus;
 
@@ -1061,7 +1060,6 @@ namespace nvic
 					{
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
-						signals.DataBus;
 
 						registers.A = registers.A ^ signals.DataBus;
 
@@ -1268,7 +1266,6 @@ namespace nvic
 					{
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
-						signals.DataBus;
 
 						registers.A = registers.A ^ signals.DataBus;
 

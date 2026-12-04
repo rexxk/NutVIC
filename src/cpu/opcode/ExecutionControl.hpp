@@ -15,67 +15,67 @@ namespace nvic
 			{
 				switch (signals.ExecutionCycle++)
 				{
-				case 0:
-				{
-					signals.AddressBus = registers.PC++;
-					memory.Read();
-//					registers.StackPointer--;
+					case 0:
+					{
+						signals.AddressBus = registers.PC++;
+						memory.Read();
+	//					registers.StackPointer--;
 
-					registers.Flags |= Flag_Break;
+						registers.Flags |= Flag_Break;
 
-					return true;
-				}
+						return true;
+					}
 
-				case 1:
-				{
-					signals.AddressBus = 0x100 + registers.StackPointer--;
-					signals.DataBus = registers.PC >> 8;
-					memory.Write();
+					case 1:
+					{
+						signals.AddressBus = 0x100 + registers.StackPointer--;
+						signals.DataBus = registers.PC >> 8;
+						memory.Write();
 
-					return true;
-				}
+						return true;
+					}
 
-				case 2:
-				{
-					signals.AddressBus = 0x100 + registers.StackPointer--;
-					signals.DataBus = registers.PC & 0xFF;
-					memory.Write();
+					case 2:
+					{
+						signals.AddressBus = 0x100 + registers.StackPointer--;
+						signals.DataBus = registers.PC & 0xFF;
+						memory.Write();
 
-					return true;
-				}
+						return true;
+					}
 
-				case 3:
-				{
-					signals.AddressBus = 0x100 + registers.StackPointer--;
-					registers.InternalRegister8 = registers.Flags;
-					signals.DataBus = registers.InternalRegister8;
-					memory.Write();
+					case 3:
+					{
+						signals.AddressBus = 0x100 + registers.StackPointer--;
+						registers.InternalRegister8 = registers.Flags;
+						signals.DataBus = registers.InternalRegister8;
+						memory.Write();
 
-					registers.Flags |= Flag_Interrupt | Flag_Unused;
+						registers.Flags |= Flag_Interrupt | Flag_Unused;
 
-					return true;
-				}
+						return true;
+					}
 
-				case 4:
-				{
-					signals.AddressBus = 0xFFFE;
-					memory.Read();
-					registers.BaseAddressLow = signals.DataBus;
+					case 4:
+					{
+						signals.AddressBus = 0xFFFE;
+						memory.Read();
+						registers.BaseAddressLow = signals.DataBus;
 
-					return true;
-				}
+						return true;
+					}
 
-				case 5:
-				{
-					signals.AddressBus = 0xFFFF;
-					memory.Read();
-					registers.BaseAddressHigh = signals.DataBus;
+					case 5:
+					{
+						signals.AddressBus = 0xFFFF;
+						memory.Read();
+						registers.BaseAddressHigh = signals.DataBus;
 
-					registers.PC = registers.BaseAddress;
+						registers.PC = registers.BaseAddress;
 
-					signals.Executing = false;
-					return true;
-				}
+						signals.Executing = false;
+						return true;
+					}
 				}
 
 				signals.Executing = false;
@@ -96,6 +96,9 @@ namespace nvic
 					}
 					case 1:
 					{
+						signals.AddressBus = registers.PC;
+						memory.Read();
+
 						std::uint8_t highAddress = registers.PC >> 8;
 						memory.Push(0x100 + registers.StackPointer--, highAddress);
 
@@ -103,6 +106,9 @@ namespace nvic
 					}
 					case 2:
 					{
+						signals.AddressBus = registers.PC;
+						memory.Read();
+
 						std::uint8_t lowAddress = registers.PC & 0xFF;
 						memory.Push(0x100 + registers.StackPointer--, lowAddress);
 
@@ -118,6 +124,9 @@ namespace nvic
 					}
 					case 4:
 					{
+						signals.AddressBus = registers.PC;
+						memory.Read();
+
 						registers.PC = registers.InternalRegister;
 						signals.Executing = false;
 					}
@@ -132,13 +141,17 @@ namespace nvic
 				{
 					case 0:
 					{
+						signals.AddressBus = registers.PC;
 						memory.Read();
+
 						return true;
 					}
 
 					case 1:
 					{
+						signals.AddressBus = registers.PC;
 						memory.Read();
+
 						registers.StackPointer++;
 
 						return true;
@@ -213,6 +226,7 @@ namespace nvic
 				{
 					case 0:
 					{
+						signals.AddressBus = registers.PC;
 						memory.Read();
 
 						return true;
@@ -240,6 +254,7 @@ namespace nvic
 
 					case 3:
 					{
+						signals.AddressBus = registers.PC;
 						memory.Read();
 
 						registers.PC = (registers.BaseAddressHigh << 8) + (registers.PC & 0xFF);
@@ -249,6 +264,9 @@ namespace nvic
 
 					case 4:
 					{
+						signals.AddressBus = registers.PC;
+						memory.Read();
+
 						registers.PC++;
 						signals.Executing = false;
 						return true;
@@ -415,9 +433,6 @@ namespace nvic
 						return true;
 					}
 				}
-
-				signals.Executing = false;
-				return true;
 			};
 
 	}

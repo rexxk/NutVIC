@@ -30,6 +30,8 @@ namespace nvic
 		bool Executing{};
 		std::uint8_t ExecutionCycle{};
 
+		std::uint8_t DataBusUI{};
+		std::uint16_t AddressBusUI{};
 		std::uint8_t DataBus{};
 		std::uint16_t AddressBus{};
 

@@ -272,7 +272,7 @@ namespace nvic
 				return true;
 
 //			if (m_Registers.PC >= 0xFDDD && m_Registers.PC < 0xFDE2)
-//			if (m_OpsRun > 1330)
+//			if (m_OpsRun > 10500)
 //			if (m_Signals.Break || m_Registers.PC == 0xFF5E)
 //			{
 //				m_RunMode = RunMode::Step;
@@ -292,6 +292,10 @@ namespace nvic
 					m_Signals.Executing = true;
 					m_Signals.ExecutionCycle = 0;
 					m_OpsRun++;
+
+//					if (m_Registers.ActiveOperand == 0x55)
+//					if (m_Registers.ActiveOperand == 0x91 && m_Signals.AddressBus == 0x0000)
+//						m_RunMode = RunMode::Step;
 				}
 				else
 				{
@@ -324,6 +328,8 @@ namespace nvic
 //				m_Signals.BusAvailable = false;
 //				m_Signals.CPU_IOPort = m_Memory->ReadAddress(0x0001);
 //			}
+				m_Signals.AddressBusUI = m_Signals.AddressBus;
+				m_Signals.DataBusUI = m_Signals.DataBus;
 		}
 
 		return true;
