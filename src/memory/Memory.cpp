@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <format>
+#include <print>
 #include <string>
 #include <vector>
 
@@ -30,6 +31,8 @@ namespace nvic
 
 	auto Memory::SetDefaultValues() -> void
 	{
+		m_Signals.Control |= Signal_AddressEnableControl;
+
 		m_Signals.AddressBus = 0x0000;
 		m_Signals.DataBus = 0x2F;
 		Write();
@@ -60,6 +63,9 @@ namespace nvic
 	{
 		if (m_Signals.AddressBus == 0x0001)
 			m_Signals.CPU_IOPort = m_Signals.DataBus;
+
+//		if (!(m_Signals.Control & Signal_AddressEnableControl))
+//			std::println("VIC tries to write...?");
 
 		std::uint8_t chunk = m_Signals.AddressBus >> 12;
 		std::uint16_t address = m_Signals.AddressBus & 0x0FFF;

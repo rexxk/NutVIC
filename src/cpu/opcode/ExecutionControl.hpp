@@ -433,6 +433,9 @@ namespace nvic
 						return true;
 					}
 				}
+
+				signals.Executing = false;
+				return true;
 			};
 
 	}

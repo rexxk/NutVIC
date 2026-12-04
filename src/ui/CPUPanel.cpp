@@ -71,6 +71,8 @@ namespace nvic
 		ImGui::Text("Signals: %04x", m_Signals.Control);
 		ImGui::Text("IO port: %02x", m_Signals.CPU_IOPort);
 
+		ImGui::Text("AddressEnable: %d", (m_Signals.ControlUI & Signal_AddressEnableControl) ? 1 : 0);
+
 		ImGui::End();
 	}
 

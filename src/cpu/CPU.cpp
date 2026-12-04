@@ -268,8 +268,15 @@ namespace nvic
 //				std::println("Single shot");
 			}
 
+			// This should happen before VIC badline cycles
 			if (m_Signals.BusAvailable == false && !m_Signals.Executing)
 				return true;
+
+			// This should happen during VIC badline control cycles
+			if (!(m_Signals.Control & Signal_AddressEnableControl))
+				return true;
+
+			m_Signals.ControlUI = m_Signals.Control;
 
 //			if (m_Registers.PC >= 0xFDDD && m_Registers.PC < 0xFDE2)
 //			if (m_OpsRun > 10500)

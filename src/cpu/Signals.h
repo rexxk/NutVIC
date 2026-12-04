@@ -23,6 +23,7 @@ namespace nvic
 	struct Signals
 	{
 		std::uint16_t Control{};
+		std::uint16_t ControlUI{};
 
 		int JumpToAddress{};
 		bool JumpTo{ false };

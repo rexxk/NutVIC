@@ -268,7 +268,8 @@ namespace nvic
 
 					case 1:
 					{
-						signals.AddressBus = registers.BaseAddress;
+						registers.InternalRegister = registers.BaseAddress;
+						signals.AddressBus = registers.InternalRegister;
 						memory.Read();
 						registers.BaseAddressLow = signals.DataBus;
 
@@ -277,7 +278,7 @@ namespace nvic
 
 					case 2:
 					{
-						signals.AddressBus = registers.BaseAddress + 1;
+						signals.AddressBus = registers.InternalRegister + 1;
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
 

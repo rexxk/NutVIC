@@ -162,7 +162,7 @@ namespace nvic
 
 				if ((cpuHalfClockTicks & 0x1) == 0)
 				{
-					m_Signals.Control |= Signal_AddressEnableControl | Signal_ClockPhase1;
+					m_Signals.Control |= Signal_ClockPhase1;
 //					cpuClockStart = now;
 
 					if (m_CPU.Execute())
@@ -188,7 +188,6 @@ namespace nvic
 				else
 				{
 					m_Signals.Control &= ~Signal_ClockPhase1;
-					m_Signals.Control &= ~Signal_AddressEnableControl;
 
 					m_VIC2.Update();
 					m_VIC2.Execute();

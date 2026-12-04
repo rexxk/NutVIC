@@ -90,6 +90,8 @@ namespace nvic
 		// - Keep c-access and g-access data
 		// - Move bad line code into standard line code to keep sync
 
+		m_Signals.Control &= ~Signal_AddressEnableControl;
+
 		auto* ioMemory = m_Memory.GetChunks().at(0xD)[2];
 		auto& vicControlRegister1 = ioMemory->Data[VIC_ControlRegister1];
 		auto& vicInterruptRegister = ioMemory->Data[VIC_InterruptRegister];
@@ -430,6 +432,9 @@ namespace nvic
 		ioMemory->Data[VIC_RasterCounter] = static_cast<std::uint8_t>(m_RasterLine & 0xFF);
 
 		m_PendingInterrupt = vicInterruptRegister & 0x80;
+
+		if (!m_BadLine)
+			m_Signals.Control |= Signal_AddressEnableControl;
 	}
 
 	auto VIC_II::Update() -> void
