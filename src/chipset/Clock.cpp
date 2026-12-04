@@ -188,6 +188,7 @@ namespace nvic
 				else
 				{
 					m_Signals.Control &= ~Signal_ClockPhase1;
+					m_Signals.Control &= ~Signal_AddressEnableControl;
 
 					m_VIC2.Update();
 					m_VIC2.Execute();
