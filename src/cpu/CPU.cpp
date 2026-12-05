@@ -7,6 +7,7 @@
 #include "cpu/opcode/LogicOps.hpp"
 #include "cpu/opcode/MathOps.hpp"
 #include "cpu/opcode/ShiftOps.hpp"
+#include "cpu/opcode/StackOps.hpp"
 #include "cpu/opcode/StatusControl.hpp"
 #include "cpu/opcode/StoreOps.hpp"
 #include "cpu/opcode/TransferOps.hpp"
@@ -227,7 +228,11 @@ namespace nvic
 		m_Signals.CPU_IOPort |= m_Signals.Datassette_SENSE << 4;
 		m_Signals.Datassette_MOTOR = m_Signals.CPU_IOPort & 0x20;
 
-		m_Memory->WriteZeropageAddress(0x0001, m_Signals.CPU_IOPort);
+		m_Signals.AddressBus = 0x0001;
+		m_Signals.DataBus = m_Signals.CPU_IOPort;
+		m_Memory->Write();
+
+//		m_Memory->WriteZeropageAddress(0x0001, m_Signals.CPU_IOPort);
 	}
 
 	auto CPU::Execute() -> bool

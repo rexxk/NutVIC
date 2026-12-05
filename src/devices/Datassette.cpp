@@ -41,7 +41,7 @@ namespace nvic
 		m_Image.Data.resize(m_Image.DataSize);
 		fp.read((char*)m_Image.Data.data(), m_Image.DataSize);
 
-		std::println("Opening image: {} ({}) bytes, data: {} bytes", filepath.stem().string(), filesize, m_Image.DataSize);
+		std::println("Opening image: {} ({}) bytes, data: {} bytes, version: {}", filepath.stem().string(), filesize, m_Image.DataSize, m_Image.Version);
 
 		m_ImageName = filepath.stem().string();
 
