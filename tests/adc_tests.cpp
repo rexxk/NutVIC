@@ -14,6 +14,8 @@ TEST(AdcTests, ADC_Immediate_No_Carry)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -36,6 +38,8 @@ TEST(AdcTests, ADC_Immediate_No_Carry_Overflow)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -64,6 +68,8 @@ TEST(AdcTests, ADC_Immediate_With_Carry)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -90,6 +96,8 @@ TEST(AdcTests, ADC_Immediate_With_Carry_Overflow)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -121,6 +129,8 @@ TEST(AdcTests, ADC_Zeropage_No_Carry)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -145,6 +155,8 @@ TEST(AdcTests, ADC_Zeropage_No_Carry_Overflow)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -175,6 +187,8 @@ TEST(AdcTests, ADC_Zeropage_With_Carry)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -203,6 +217,8 @@ TEST(AdcTests, ADC_Zeropage_With_Carry_Overflow)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -236,6 +252,8 @@ TEST(AdcTests, ADC_ZeropageX_No_Carry)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -264,6 +282,8 @@ TEST(AdcTests, ADC_ZeropageX_No_Carry_Overflow)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -295,6 +315,8 @@ TEST(AdcTests, ADC_ZeropageX_With_Carry)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -324,6 +346,8 @@ TEST(AdcTests, ADC_ZeropageX_With_Carry_Overflow)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -358,6 +382,8 @@ TEST(AdcTests, ADC_Absolute_No_Carry)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -386,6 +412,8 @@ TEST(AdcTests, ADC_Absolute_No_Carry_Overflow)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -417,6 +445,8 @@ TEST(AdcTests, ADC_Absolute_With_Carry)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -446,6 +476,8 @@ TEST(AdcTests, ADC_Absolute_With_Carry_Overflow)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -480,6 +512,8 @@ TEST(AdcTests, ADC_AbsoluteX_No_Carry)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -509,6 +543,8 @@ TEST(AdcTests, ADC_AbsoluteX_No_Carry_Overflow)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -541,6 +577,8 @@ TEST(AdcTests, ADC_AbsoluteX_With_Carry)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -571,6 +609,8 @@ TEST(AdcTests, ADC_AbsoluteX_With_Carry_Overflow)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -606,6 +646,8 @@ TEST(AdcTests, ADC_AbsoluteY_No_Carry)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -635,6 +677,8 @@ TEST(AdcTests, ADC_AbsoluteY_No_Carry_Overflow)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -667,6 +711,8 @@ TEST(AdcTests, ADC_AbsoluteY_With_Carry)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -697,6 +743,8 @@ TEST(AdcTests, ADC_AbsoluteY_With_Carry_Overflow)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};

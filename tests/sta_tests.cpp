@@ -14,6 +14,8 @@ TEST(StaTests, STA_Zeropage)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -23,7 +25,7 @@ TEST(StaTests, STA_Zeropage)
 	chunk.Data[0x102] = 0xF7;
 
 	auto& registers = cpu.GetRegisters();
-
+	
 	cpu.SetMemory(&memory);
 	cpu.SetRunMode(nvic::CPU::RunMode::Continuous);
 
@@ -42,6 +44,8 @@ TEST(StaTests, STA_ZeropageX)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -70,6 +74,8 @@ TEST(StaTests, STA_ZeropageX_Overflow)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -101,6 +107,8 @@ TEST(StaTests, STA_Absolute)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -131,6 +139,8 @@ TEST(StaTests, STA_AbsoluteX)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -159,6 +169,8 @@ TEST(StaTests, STA_AbsoluteX_Overflow)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -194,6 +206,8 @@ TEST(StaTests, STA_AbsoluteY)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -222,6 +236,8 @@ TEST(StaTests, STA_AbsoluteY_Overflow)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -254,6 +270,8 @@ TEST(StaTests, STA_IndirectX)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -284,6 +302,8 @@ TEST(StaTests, STA_IndirectX_Overflow)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -318,6 +338,8 @@ TEST(StaTests, STA_IndirectY)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -348,6 +370,8 @@ TEST(StaTests, STA_IndirectY_Overflow)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};

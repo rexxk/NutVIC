@@ -14,6 +14,8 @@ TEST(BitTests, BIT_Zeropage)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -46,6 +48,8 @@ TEST(BitTests, BIT_Absolute)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};

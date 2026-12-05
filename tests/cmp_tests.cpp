@@ -14,6 +14,8 @@ TEST(CmpTests, CMP_Immediate_Equal)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -43,6 +45,8 @@ TEST(CmpTests, CMP_Immediate_Above)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -71,6 +75,8 @@ TEST(CmpTests, CMP_Immediate_Below)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -103,6 +109,8 @@ TEST(CmpTests, CMP_Zeropage_Equal)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -134,6 +142,8 @@ TEST(CmpTests, CMP_Zeropage_Above)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -164,6 +174,8 @@ TEST(CmpTests, CMP_Zeropage_Below)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -198,6 +210,8 @@ TEST(CmpTests, CMP_ZeropageX_Equal)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -230,6 +244,8 @@ TEST(CmpTests, CMP_ZeropageX_Above)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -261,6 +277,8 @@ TEST(CmpTests, CMP_ZeropageX_Below)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -296,6 +314,8 @@ TEST(CmpTests, CMP_Absolute_Equal)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -328,6 +348,8 @@ TEST(CmpTests, CMP_Absolute_Above)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -359,6 +381,8 @@ TEST(CmpTests, CMP_Absolute_Below)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -394,6 +418,8 @@ TEST(CmpTests, CMP_AbsoluteX_Equal)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -427,6 +453,8 @@ TEST(CmpTests, CMP_AbsoluteX_Above)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -459,6 +487,8 @@ TEST(CmpTests, CMP_AbsoluteX_Below)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -495,6 +525,8 @@ TEST(CmpTests, CMP_AbsoluteY_Equal)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -528,6 +560,8 @@ TEST(CmpTests, CMP_AbsoluteY_Above)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -560,6 +594,8 @@ TEST(CmpTests, CMP_AbsoluteY_Below)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
@@ -596,6 +632,8 @@ TEST(CmpTests, CMP_AbsoluteY_Below)
 //		nvic::CPU cpu{ signals };
 //		nvic::PLA pla{ signals };
 //	
+//		signals.Control |= Signal_AddressEnableControl;
+//		
 //		nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 //		nvic::MemoryChunk chunk{};
 //		memory.SetChunk(0, 0, chunk);
@@ -631,6 +669,8 @@ TEST(CmpTests, CMP_AbsoluteY_Below)
 //		nvic::CPU cpu{ signals };
 //		nvic::PLA pla{ signals };
 //	
+//		signals.Control |= Signal_AddressEnableControl;
+//		
 //		nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 //		nvic::MemoryChunk chunk{};
 //		memory.SetChunk(0, 0, chunk);
@@ -666,6 +706,8 @@ TEST(CmpTests, CMP_AbsoluteY_Below)
 //		nvic::CPU cpu{ signals };
 //		nvic::PLA pla{ signals };
 //	
+//		signals.Control |= Signal_AddressEnableControl;
+//		
 //		nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 //		nvic::MemoryChunk chunk{};
 //		memory.SetChunk(0, 0, chunk);
@@ -703,6 +745,8 @@ TEST(CmpTests, CMP_IndirectY_Equal)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -738,6 +782,8 @@ TEST(CmpTests, CMP_IndirectY_Above)
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
 
+	signals.Control |= Signal_AddressEnableControl;
+
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};
 	memory.SetChunk(0, 0, chunk);
@@ -772,6 +818,8 @@ TEST(CmpTests, CMP_IndirectY_Below)
 	nvic::Signals signals{};
 	nvic::CPU cpu{ signals };
 	nvic::PLA pla{ signals };
+
+	signals.Control |= Signal_AddressEnableControl;
 
 	nvic::Memory memory{ pla, signals, cpu.GetRegisters() };
 	nvic::MemoryChunk chunk{};

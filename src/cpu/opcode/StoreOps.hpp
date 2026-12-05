@@ -12,6 +12,61 @@ namespace nvic
 	namespace opcode
 	{
 
+		constexpr auto Op81_STAindX = [](Registers& registers, Signals& signals, Memory& memory)
+			{
+				switch (signals.ExecutionCycle++)
+				{
+					case 0:
+					{
+						registers.BaseAddressHigh = 0;
+						signals.AddressBus = registers.PC++;
+						memory.Read();
+						registers.BaseAddressLow = signals.DataBus;
+
+						return true;
+					}
+
+					case 1:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+						registers.BaseAddressLow += registers.X;
+
+						return true;
+					}
+
+					case 2:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+						registers.InternalRegister = signals.DataBus;
+
+						return true;
+					}
+
+					case 3:
+					{
+						signals.AddressBus = registers.BaseAddress + 1;
+						memory.Read();
+						registers.InternalRegister += signals.DataBus << 8;
+
+						return true;
+					}
+
+					case 4:
+					{
+						signals.AddressBus = registers.InternalRegister;
+						signals.DataBus = registers.A;
+						memory.Write();
+
+						signals.Executing = false;
+						return true;
+					}
+				}
+
+				return true;
+			};
+
 		constexpr auto Op84_STYzp = [](Registers& registers, Signals& signals, Memory& memory)
 			{
 				switch (signals.ExecutionCycle++)
