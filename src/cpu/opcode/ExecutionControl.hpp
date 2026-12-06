@@ -19,9 +19,6 @@ namespace nvic
 					{
 						signals.AddressBus = registers.PC++;
 						memory.Read();
-	//					registers.StackPointer--;
-
-						registers.Flags |= Flag_Break;
 
 						return true;
 					}
@@ -46,12 +43,11 @@ namespace nvic
 
 					case 3:
 					{
-						signals.AddressBus = 0x100 + registers.StackPointer--;
-						registers.InternalRegister8 = registers.Flags;
-						signals.DataBus = registers.InternalRegister8;
-						memory.Write();
+						registers.Flags |= Flag_Break | Flag_Unused;
 
-						registers.Flags |= Flag_Interrupt | Flag_Unused;
+						signals.AddressBus = 0x100 + registers.StackPointer--;
+						signals.DataBus = registers.Flags;
+						memory.Write();
 
 						return true;
 					}
@@ -61,6 +57,8 @@ namespace nvic
 						signals.AddressBus = 0xFFFE;
 						memory.Read();
 						registers.BaseAddressLow = signals.DataBus;
+
+						registers.Flags |= Flag_Interrupt | Flag_Unused;
 
 						return true;
 					}

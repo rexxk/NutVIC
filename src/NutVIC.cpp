@@ -91,7 +91,7 @@ auto main() -> std::uint32_t
 
 	std::vector<nvic::MemoryChunk> testROM{};
 
-//	nvic::LoadROM(testROM, "rom/c64/6502_functional_test.bin", 0x0000);
+	nvic::LoadROM(testROM, "rom/c64/6502_functional_test.bin", 0x0000);
 
 	// VIC shadows
 	memory.SetChunk(0x1, 1, chargenROM);
@@ -102,7 +102,8 @@ auto main() -> std::uint32_t
 	memory.SetChunk(0xD, 1, chargenROM);
 	memory.SetChunk(0xE, 1, kernalROM);
 
-//	memory.SetChunk(0x0, 0, testROM);
+	memory.SetChunk(0x0, 0, testROM);
+	memory.SetChunk(0x0, 1, testROM);
 
 	nvic::Input::Initialize();
 
