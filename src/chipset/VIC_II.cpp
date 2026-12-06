@@ -10,7 +10,6 @@ using namespace std::chrono_literals;
 
 
 constexpr std::uint16_t VIC_MemoryBankRegister = 0xD00;
-
 constexpr std::uint8_t VIC_MemoryBanks = 0x03;
 
 constexpr std::uint16_t UpperVisibleRasterLineNTSC = 12;
@@ -107,9 +106,13 @@ namespace nvic
 		bool screenEnable = vicControlRegister1 & 0x10;
 
 		m_ScreenMode = 0;
-		m_ScreenMode |= (vicControlRegister2 & 0x10) ? 1 << 0 : 0;
-		m_ScreenMode |= (vicControlRegister1 & 0x20) ? 1 << 1 : 0;
-		m_ScreenMode |= (vicControlRegister1 & 0x40) ? 1 << 2 : 0;
+
+// Multicolor
+		m_ScreenMode |= (vicControlRegister2 & 0x10) ? 0x01 : 0;
+// Bitmap
+		m_ScreenMode |= (vicControlRegister1 & 0x20) ? 0x02 : 0;
+// Extended
+		m_ScreenMode |= (vicControlRegister1 & 0x40) ? 0x04 : 0;
 
 		if (m_Signals.VIC_WriteD019)
 		{
@@ -117,6 +120,8 @@ namespace nvic
 			{
 				ioMemory->Data[VIC_InterruptRegister] = 0;
 			}
+
+//			ioMemory->Data[VIC_InterruptRegister] = m_Registers.VIC_RasterInterruptRegister;
 
 			m_Signals.VIC_WriteD019 = false;
 		}
@@ -128,16 +133,8 @@ namespace nvic
 		else
 			m_VisibleRasterLine = false;
 
-		if (m_RasterLine == 0)
-		{
-			m_VideoCounterBase = 0;
-		}
-
-		// Detect bad line
-		if ((m_RasterLine >= 0x30) && (m_RasterLine <= 0xF7) && ((m_RasterLine & 0x7) == (vicControlRegister1 & 0x7)) && screenEnable)
-		{
-			m_BadLine = true;
-		}
+		// Read raster interrupt line from latch
+		m_RasterInterruptLine = (m_Registers.VIC_RasterInterruptHighByte << 8) + m_Registers.VIC_RasterInterruptLowByte;
 
 		// Wait for CPU to finish before doing bad line operations
 //		if (m_BadLine && m_Signals.Executing)
@@ -153,10 +150,35 @@ namespace nvic
 		// Do cycle specific work
 		if (m_CycleCounter == 0)
 		{
-			m_RasterInterruptLine = (m_Registers.VIC_RasterInterruptHighByte << 8) + m_Registers.VIC_RasterInterruptLowByte;
+			// Update raster line
+//			m_RasterLine++;
 
-//			if (((m_RasterLine + m_RasterInterruptOffset) == m_RasterInterruptLine) && (vicInterruptEnabled & 0x01))
-//				vicInterruptRegister |= 0x81;
+//			if (m_RasterLine++ == 312)
+//				m_RasterLine = 0;
+
+			// Reset VCBase if rasterline = 0
+			if (m_RasterLine == 0)
+			{
+				m_VideoCounterBase = 0;
+			}
+			
+			// Update raster line register
+			ioMemory->Data[VIC_RasterCounter] = static_cast<std::uint8_t>(m_RasterLine & 0xFF);
+
+			if (m_RasterLine & 0x100)
+				ioMemory->Data[VIC_ControlRegister1] |= (1 << 7);
+			else
+				ioMemory->Data[VIC_ControlRegister1] &= ~(1 << 7);
+
+			// Trigger raster line interrupt if possible
+			if (((m_RasterLine + m_RasterInterruptOffset) == m_RasterInterruptLine) && (vicInterruptEnabled & 0x01))
+				vicInterruptRegister |= 0x81;
+
+			// Detect bad line
+			if ((m_RasterLine >= 0x30) && (m_RasterLine <= 0xF7) && ((m_RasterLine & 0x7) == (vicControlRegister1 & 0x7)) && screenEnable)
+			{
+				m_BadLine = true;
+			}
 		}
 		else if (m_CycleCounter == 12)
 		{
@@ -189,18 +211,8 @@ namespace nvic
 		}
 		else if (m_CycleCounter == 62)
 		{
-			m_RasterLine++;
-
-			if (m_RasterLine == 312)
+			if (m_RasterLine++ == 312)
 				m_RasterLine = 0;
-
-			if (m_RasterLine & 0x100)
-				ioMemory->Data[VIC_ControlRegister1] |= (1 << 7);
-			else
-				ioMemory->Data[VIC_ControlRegister1] &= ~(1 << 7);
-
-			if (((m_RasterLine + m_RasterInterruptOffset) == m_RasterInterruptLine) && (vicInterruptEnabled & 0x01))
-				vicInterruptRegister |= 0x81;
 
 			if (m_BadLine)
 				m_BadLine = false;
@@ -283,6 +295,7 @@ namespace nvic
 							std::uint16_t gAddress = (vicMemoryPointers & 0x0E) << 10;
 							gAddress |= (m_CData[m_VideoMemoryLineIndex] & 0xFF) << 3;
 							gAddress |= (m_RowCounter & 0x07);
+							gAddress += BankAddress[m_RAMSelect];
 
 //							std::uint8_t gChunk = gAddress >> 12;
 //							gAddress &= 0x0FFF;
@@ -428,8 +441,6 @@ namespace nvic
 
 		if (m_CycleCounter > 62)
 			m_CycleCounter = 0;
-
-		ioMemory->Data[VIC_RasterCounter] = static_cast<std::uint8_t>(m_RasterLine & 0xFF);
 
 		m_PendingInterrupt = vicInterruptRegister & 0x80;
 

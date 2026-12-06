@@ -165,11 +165,11 @@ namespace nvic
 					m_Signals.Control |= Signal_ClockPhase1;
 //					cpuClockStart = now;
 
+					m_CPU.Update();
+
 					if (m_CPU.Execute())
 					{
 						m_CPUClockTicks++;
-
-						m_CPU.Update();
 
 						m_CIA1.Update();
 						m_CIA2.Update();
