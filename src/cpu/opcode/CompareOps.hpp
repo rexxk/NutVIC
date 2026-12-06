@@ -455,9 +455,9 @@ namespace nvic
 								registers.Flags &= ~Flag_Negative;
 
 							signals.Executing = false;
-
 							return true;
 						}
+
 						case 3:
 						{
 							registers.BaseAddressHigh++;
@@ -538,9 +538,9 @@ namespace nvic
 							registers.Flags &= ~Flag_Negative;
 
 						signals.Executing = false;
-
 						return true;
 					}
+
 					case 3:
 					{
 						registers.BaseAddressHigh++;

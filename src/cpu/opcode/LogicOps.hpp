@@ -37,7 +37,7 @@ namespace nvic
 
 					case 2:
 					{
-						signals.AddressBus = registers.BaseAddress;
+						signals.AddressBus = registers.BaseAddress & 0xFF;
 						memory.Read();
 						registers.InternalRegister = signals.DataBus;
 
@@ -46,7 +46,7 @@ namespace nvic
 
 					case 3:
 					{
-						signals.AddressBus = registers.BaseAddress + 1;
+						signals.AddressBus = (registers.BaseAddress + 1) & 0xFF;
 						memory.Read();
 						registers.InternalRegister += signals.DataBus << 8;
 
@@ -205,7 +205,7 @@ namespace nvic
 
 					case 1:
 					{
-						signals.AddressBus = registers.BaseAddress;
+						signals.AddressBus = registers.BaseAddress & 0xFF;
 						memory.Read();
 						registers.InternalRegister = signals.DataBus;
 
@@ -214,7 +214,7 @@ namespace nvic
 
 					case 2:
 					{
-						signals.AddressBus = registers.BaseAddress + 1;
+						signals.AddressBus = (registers.BaseAddress + 1) & 0xFF;
 						memory.Read();
 						registers.InternalRegister += signals.DataBus << 8;
 
@@ -479,7 +479,7 @@ namespace nvic
 
 					case 2:
 					{
-						signals.AddressBus = registers.BaseAddress;
+						signals.AddressBus = registers.BaseAddress & 0xFF;
 						memory.Read();
 						registers.InternalRegister = signals.DataBus;
 
@@ -488,7 +488,7 @@ namespace nvic
 
 					case 3:
 					{
-						signals.AddressBus = registers.BaseAddress + 1;
+						signals.AddressBus = (registers.BaseAddress + 1) & 0xFF;
 						memory.Read();
 						registers.InternalRegister += signals.DataBus << 8;
 
@@ -726,7 +726,7 @@ namespace nvic
 
 					case 1:
 					{
-						signals.AddressBus = registers.BaseAddress;
+						signals.AddressBus = registers.BaseAddress & 0xFF;
 						memory.Read();
 						registers.InternalRegister = signals.DataBus;
 
@@ -735,7 +735,7 @@ namespace nvic
 
 					case 2:
 					{
-						signals.AddressBus = registers.BaseAddress + 1;
+						signals.AddressBus = (registers.BaseAddress + 1) & 0xFF;
 						memory.Read();
 						registers.InternalRegister += signals.DataBus << 8;
 
@@ -1000,7 +1000,7 @@ namespace nvic
 
 					case 2:
 					{
-						signals.AddressBus = registers.BaseAddress;
+						signals.AddressBus = registers.BaseAddress & 0xFF;
 						memory.Read();
 						registers.InternalRegister = signals.DataBus;
 
@@ -1009,7 +1009,7 @@ namespace nvic
 
 					case 3:
 					{
-						signals.AddressBus = registers.BaseAddress + 1;
+						signals.AddressBus = (registers.BaseAddress + 1) & 0xFF;
 						memory.Read();
 						registers.InternalRegister += signals.DataBus << 8;
 
@@ -1167,7 +1167,7 @@ namespace nvic
 
 					case 1:
 					{
-						signals.AddressBus = registers.BaseAddress;
+						signals.AddressBus = registers.BaseAddress & 0xFF;
 						memory.Read();
 						registers.InternalRegister = signals.DataBus;
 
@@ -1176,7 +1176,7 @@ namespace nvic
 
 					case 2:
 					{
-						signals.AddressBus = registers.BaseAddress + 1;
+						signals.AddressBus = (registers.BaseAddress + 1) & 0xFF;
 						memory.Read();
 						registers.InternalRegister += signals.DataBus << 8;
 

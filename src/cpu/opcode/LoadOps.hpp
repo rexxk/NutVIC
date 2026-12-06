@@ -460,6 +460,7 @@ namespace nvic
 
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
+
 						registers.A = signals.DataBus;
 
 						if (registers.A == 0)
