@@ -76,11 +76,11 @@ namespace nvic
 		m_OpCodes[0x30] = opcode::Op30_BMI;
 		m_OpCodes[0x31] = opcode::Op31_ANDindY;
 		m_OpCodes[0x35] = opcode::Op35_ANDzpX;
-//		m_OpCodes[0x36] = opcode::Op36_ROLzpX;
+		m_OpCodes[0x36] = opcode::Op36_ROLzpX;
 		m_OpCodes[0x38] = opcode::Op38_SEC;
 		m_OpCodes[0x39] = opcode::Op39_ANDabsY;
 		m_OpCodes[0x3D] = opcode::Op3D_ANDabsX;
-//		m_OpCodes[0x3E] = opcode::Op3E_ROLabsX;
+		m_OpCodes[0x3E] = opcode::Op3E_ROLabsX;
 		m_OpCodes[0x40] = opcode::Op40_RTI;
 		m_OpCodes[0x41] = opcode::Op41_EORindX;
 		m_OpCodes[0x45] = opcode::Op45_EORzp;
@@ -117,7 +117,7 @@ namespace nvic
 		m_OpCodes[0x79] = opcode::Op79_ADCabsY;
 		m_OpCodes[0x7A] = opcode::OpEA_NOP;				// INVALID OP - treated as NOP
 		m_OpCodes[0x7D] = opcode::Op7D_ADCabsX;
-//		m_OpCodes[0x7E] = opcode::Op7E_RORabsX;
+		m_OpCodes[0x7E] = opcode::Op7E_RORabsX;
 		m_OpCodes[0x81] = opcode::Op81_STAindX;
 		m_OpCodes[0x84] = opcode::Op84_STYzp;
 		m_OpCodes[0x85] = opcode::Op85_STAzp;
@@ -131,7 +131,7 @@ namespace nvic
 		m_OpCodes[0x91] = opcode::Op91_STAindY;
 		m_OpCodes[0x94] = opcode::Op94_STYzpX;
 		m_OpCodes[0x95] = opcode::Op95_STAzpX;
-//		m_OpCodes[0x96] = opcode::Op96_STXzpY;
+		m_OpCodes[0x96] = opcode::Op96_STXzpY;
 		m_OpCodes[0x98] = opcode::Op98_TYA;
 		m_OpCodes[0x99] = opcode::Op99_STAabsY;
 		m_OpCodes[0x9A] = opcode::Op9A_TXS;
@@ -160,7 +160,7 @@ namespace nvic
 		m_OpCodes[0xBD] = opcode::OpBD_LDAabsX;
 		m_OpCodes[0xBE] = opcode::OpBE_LDXabsY;
 		m_OpCodes[0xC0] = opcode::OpC0_CPY;
-//		m_OpCodes[0xC1] = opcode::OpC1_CMPindX;
+		m_OpCodes[0xC1] = opcode::OpC1_CMPindX;
 		m_OpCodes[0xC4] = opcode::OpC4_CPYzp;
 		m_OpCodes[0xC5] = opcode::OpC5_CMPzp;
 		m_OpCodes[0xC6] = opcode::OpC6_DECzp;

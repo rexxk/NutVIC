@@ -398,6 +398,43 @@ namespace nvic
 				return true;
 			};
 
+		constexpr auto Op96_STXzpY = [](Registers& registers, Signals& signals, Memory& memory)
+			{
+				switch (signals.ExecutionCycle++)
+				{
+					case 0:
+					{
+						registers.BaseAddressHigh = 0;
+						signals.AddressBus = registers.PC++;
+						memory.Read();
+						registers.BaseAddressLow = signals.DataBus;
+
+						return true;
+					}
+
+					case 1:
+					{
+						registers.BaseAddressLow += registers.Y;
+						signals.AddressBus = registers.BaseAddress;
+						memory.Read();
+
+						return true;
+					}
+
+					case 2:
+					{
+						signals.AddressBus = registers.BaseAddress;
+						signals.DataBus = registers.X;
+						memory.Write();
+
+						signals.Executing = false;
+						return true;
+					}
+				}
+
+				return true;
+			};
+
 		constexpr auto Op99_STAabsY = [](Registers& registers, Signals& signals, Memory& memory)
 			{
 				switch (signals.ExecutionCycle++)

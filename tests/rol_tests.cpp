@@ -786,6 +786,7 @@ TEST(RolTests, ROL_AbsoluteX_CarryInOut)
 
 	registers.PC = 0x0100;
 	registers.X = 0x03;
+	registers.Flags |= Flag_Carry;
 
 	while (cpu.Execute());
 
