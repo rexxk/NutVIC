@@ -274,7 +274,7 @@ namespace nvic
 			}
 
 			// This should happen before VIC badline cycles
-			if (m_Signals.BusAvailable == false && !m_Signals.Executing)
+			if (!(m_Signals.Control & Signal_BusAvailable) && !m_Signals.Executing)
 				return true;
 
 			// This should happen during VIC badline control cycles
@@ -378,7 +378,7 @@ namespace nvic
 			m_Signals.Executing = true;
 			m_Signals.ExecutionCycle = 0;
 //			m_Signals.InterruptRequest = false;
-			m_Signals.BusAvailable = true;
+			m_Signals.Control |= Signal_BusAvailable;
 
 //			std::println("Interrupt : {:02x}  ({:02x})", m_Memory->GetChunks()[0xD][2]->Data[0xC0D], m_Registers.CIA1_InterruptMask);
 
@@ -392,7 +392,7 @@ namespace nvic
 			m_Registers.ActiveOperand = 0x4C;	// JMP
 			m_Signals.Executing = true;
 			m_Signals.ExecutionCycle = 0;
-			m_Signals.BusAvailable = true;
+			m_Signals.Control |= Signal_BusAvailable;
 
 			return;
 		}

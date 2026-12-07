@@ -183,7 +183,7 @@ namespace nvic
 		else if (m_CycleCounter == 12)
 		{
 			if (m_BadLine)
-				m_Signals.BusAvailable = false;
+				m_Signals.Control &= ~Signal_BusAvailable;
 		}
 		else if (m_CycleCounter == 14)
 		{
@@ -195,7 +195,7 @@ namespace nvic
 		}
 		else if (m_CycleCounter == 55)
 		{
-			m_Signals.BusAvailable = true;
+			m_Signals.Control |= Signal_BusAvailable;
 		}
 		else if (m_CycleCounter == 58)
 		{

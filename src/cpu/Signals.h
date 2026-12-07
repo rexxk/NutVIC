@@ -12,6 +12,7 @@ namespace nvic
 	constexpr std::uint16_t Signal_Reset = 0x0008;
 	constexpr std::uint16_t Signal_ReadWrite = 0x0010;
 	constexpr std::uint16_t Signal_AddressEnableControl = 0x0020;
+	constexpr std::uint16_t Signal_BusAvailable = 0x0040;
 	constexpr std::uint16_t Signal_LowRam = 0x0100;
 	constexpr std::uint16_t Signal_HighRam = 0x0200;
 	constexpr std::uint16_t Signal_CharEnable = 0x0400;
@@ -38,7 +39,6 @@ namespace nvic
 
 		bool DisableInterrupts{ false };
 		bool InterruptRequest{ false };
-		bool BusAvailable{ true };
 
 		bool Break{ false };
 

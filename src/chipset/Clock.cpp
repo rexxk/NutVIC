@@ -167,23 +167,32 @@ namespace nvic
 
 					m_CPU.Update();
 
-					if (m_CPU.Execute())
+					if (m_Signals.Control & Signal_BusAvailable)
 					{
-						m_CPUClockTicks++;
-
-						m_CIA1.Update();
-						m_CIA2.Update();
-
-						m_Keyboard.Update();
-						m_Joystick.Update();
-
-						if (!m_Signals.Datassette_SENSE && m_Signals.Datassette_PLAY && !m_Signals.Datassette_MOTOR)
-						{
-							m_Datassette.Read(m_CPUClockTicks);
-						}
-
-						TicksPerSecond++;
+//						if (m_CPU.Execute())
+						m_CPU.Execute();
+//						{
+//						}
 					}
+					else
+					{
+						m_VIC2.Update();
+						m_VIC2.Execute();
+					}
+
+					m_CIA1.Update();
+					m_CIA2.Update();
+
+					m_Keyboard.Update();
+					m_Joystick.Update();
+
+					if (!m_Signals.Datassette_SENSE && m_Signals.Datassette_PLAY && !m_Signals.Datassette_MOTOR)
+					{
+						m_Datassette.Read(m_CPUClockTicks);
+					}
+
+					m_CPUClockTicks++;
+					TicksPerSecond++;
 				}
 				else
 				{
