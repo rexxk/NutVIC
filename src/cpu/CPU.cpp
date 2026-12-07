@@ -100,7 +100,7 @@ namespace nvic
 		m_OpCodes[0x5D] = opcode::Op5D_EORabsX;
 		m_OpCodes[0x5E] = opcode::Op5E_LSRabsX;
 		m_OpCodes[0x60] = opcode::Op60_RTS;
-//		m_OpCodes[0x61] = opcode::Op61_ADCindX;
+		m_OpCodes[0x61] = opcode::Op61_ADCindX;
 		m_OpCodes[0x65] = opcode::Op65_ADCzp;
 		m_OpCodes[0x66] = opcode::Op66_RORzp;
 		m_OpCodes[0x68] = opcode::Op68_PLA;
@@ -110,7 +110,7 @@ namespace nvic
 		m_OpCodes[0x6D] = opcode::Op6D_ADCabs;
 		m_OpCodes[0x6E] = opcode::Op6E_RORabs;
 		m_OpCodes[0x70] = opcode::Op70_BVS;
-//		m_OpCodes[0x71] = opcode::Op71_ADCindY;
+		m_OpCodes[0x71] = opcode::Op71_ADCindY;
 		m_OpCodes[0x75] = opcode::Op75_ADCzpX;
 		m_OpCodes[0x76] = opcode::Op76_RORzpX;
 		m_OpCodes[0x78] = opcode::Op78_SEI;
@@ -180,7 +180,7 @@ namespace nvic
 		m_OpCodes[0xDD] = opcode::OpDD_CMPabsX;
 		m_OpCodes[0xDE] = opcode::OpDE_DECabsX;
 		m_OpCodes[0xE0] = opcode::OpE0_CPX;
-//		m_OpCodes[0xE1] = opcode::OpE1_SBCindX;
+		m_OpCodes[0xE1] = opcode::OpE1_SBCindX;
 		m_OpCodes[0xE4] = opcode::OpE4_CPXzp;
 		m_OpCodes[0xE5] = opcode::OpE5_SBCzp;
 		m_OpCodes[0xE6] = opcode::OpE6_INCzp;
