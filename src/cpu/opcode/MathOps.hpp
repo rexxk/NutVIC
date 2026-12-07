@@ -59,7 +59,9 @@ namespace nvic
 						memory.Read();
 
 						std::uint8_t carry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
-						std::uint16_t result{};
+						std::uint16_t result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+
+						auto A = registers.A;
 
 						if (registers.Flags & Flag_Decimal)
 						{
@@ -77,18 +79,15 @@ namespace nvic
 							if (n2 > 9)
 							{
 								n2 += 6;
-								halfCarry = 1;
+								result |= 0x100;
 							}
 
-							result = (halfCarry << 8) + (n1 & 0x0F) + ((n2 & 0x0F) << 4);
+							registers.A = ((n2 & 0xF) << 4) + (n1 & 0x0F);
 						}
 						else
 						{
-							result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+							registers.A = static_cast<std::uint8_t>(result);
 						}
-
-						auto A = registers.A;
-						registers.A = static_cast<std::uint8_t>(result);
 
 						if (result & 0x100)
 							registers.Flags |= Flag_Carry;
@@ -138,7 +137,9 @@ namespace nvic
 						memory.Read();
 
 						std::uint8_t carry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
-						std::uint16_t result{};
+						std::uint16_t result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+
+						auto A = registers.A;
 
 						if (registers.Flags & Flag_Decimal)
 						{
@@ -156,18 +157,15 @@ namespace nvic
 							if (n2 > 9)
 							{
 								n2 += 6;
-								halfCarry = 1;
+								result |= 0x100;
 							}
 
-							result = (halfCarry << 8) + (n1 & 0x0F) + ((n2 & 0x0F) << 4);
+							registers.A = ((n2 & 0xF) << 4) + (n1 & 0x0F);
 						}
 						else
 						{
-							result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+							registers.A = static_cast<std::uint8_t>(result);
 						}
-
-						auto A = registers.A;
-						registers.A = static_cast<std::uint8_t>(result);
 
 						if (result & 0x100)
 							registers.Flags |= Flag_Carry;
@@ -204,7 +202,9 @@ namespace nvic
 				memory.Read();
 
 				std::uint8_t carry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
-				std::uint16_t result{};
+				std::uint16_t result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+
+				auto A = registers.A;
 
 				if (registers.Flags & Flag_Decimal)
 				{
@@ -222,18 +222,15 @@ namespace nvic
 					if (n2 > 9)
 					{
 						n2 += 6;
-						halfCarry = 1;
+						result |= 0x100;
 					}
 
-					result = (halfCarry << 8) + (n1 & 0x0F) + ((n2 & 0x0F) << 4);
+					registers.A = ((n2 & 0xF) << 4) + (n1 & 0x0F);
 				}
 				else
 				{
-					result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+					registers.A = static_cast<std::uint8_t>(result);
 				}
-
-				auto A = registers.A;
-				registers.A = static_cast<std::uint8_t>(result);
 
 				if (result & 0x100)
 					registers.Flags |= Flag_Carry;
@@ -287,7 +284,9 @@ namespace nvic
 						memory.Read();
 
 						std::uint8_t carry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
-						std::uint16_t result{};
+						std::uint16_t result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+
+						auto A = registers.A;
 
 						if (registers.Flags & Flag_Decimal)
 						{
@@ -305,18 +304,15 @@ namespace nvic
 							if (n2 > 9)
 							{
 								n2 += 6;
-								halfCarry = 1;
+								result |= 0x100;
 							}
 
-							result = (halfCarry << 8) + (n1 & 0x0F) + ((n2 & 0x0F) << 4);
+							registers.A = ((n2 & 0xF) << 4) + (n1 & 0x0F);
 						}
 						else
 						{
-							result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+							registers.A = static_cast<std::uint8_t>(result);
 						}
-
-						auto A = registers.A;
-						registers.A = static_cast<std::uint8_t>(result);
 
 						if (result & 0x100)
 							registers.Flags |= Flag_Carry;
@@ -391,7 +387,9 @@ namespace nvic
 							return true;
 
 						std::uint8_t carry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
-						std::uint16_t result{};
+						std::uint16_t result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+
+						auto A = registers.A;
 
 						if (registers.Flags & Flag_Decimal)
 						{
@@ -409,18 +407,15 @@ namespace nvic
 							if (n2 > 9)
 							{
 								n2 += 6;
-								halfCarry = 1;
+								result |= 0x100;
 							}
 
-							result = (halfCarry << 8) + (n1 & 0x0F) + ((n2 & 0x0F) << 4);
+							registers.A = ((n2 & 0xF) << 4) + (n1 & 0x0F);
 						}
 						else
 						{
-							result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+							registers.A = static_cast<std::uint8_t>(result);
 						}
-
-						auto A = registers.A;
-						registers.A = static_cast<std::uint8_t>(result);
 
 						if (result & 0x100)
 							registers.Flags |= Flag_Carry;
@@ -454,7 +449,9 @@ namespace nvic
 						memory.Read();
 	
 						std::uint8_t carry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
-						std::uint16_t result{};
+						std::uint16_t result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+
+						auto A = registers.A;
 
 						if (registers.Flags & Flag_Decimal)
 						{
@@ -472,18 +469,15 @@ namespace nvic
 							if (n2 > 9)
 							{
 								n2 += 6;
-								halfCarry = 1;
+								result |= 0x100;
 							}
 
-							result = (halfCarry << 8) + (n1 & 0x0F) + ((n2 & 0x0F) << 4);
+							registers.A = ((n2 & 0xF) << 4) + (n1 & 0x0F);
 						}
 						else
 						{
-							result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+							registers.A = static_cast<std::uint8_t>(result);
 						}
-
-						auto A = registers.A;
-						registers.A = static_cast<std::uint8_t>(result);
 
 						if (result & 0x100)
 							registers.Flags |= Flag_Carry;
@@ -543,7 +537,9 @@ namespace nvic
 						memory.Read();
 
 						std::uint8_t carry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
-						std::uint16_t result{};
+						std::uint16_t result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+
+						auto A = registers.A;
 
 						if (registers.Flags & Flag_Decimal)
 						{
@@ -561,18 +557,15 @@ namespace nvic
 							if (n2 > 9)
 							{
 								n2 += 6;
-								halfCarry = 1;
+								result |= 0x100;
 							}
 
-							result = (halfCarry << 8) + (n1 & 0x0F) + ((n2 & 0x0F) << 4);
+							registers.A = ((n2 & 0xF) << 4) + (n1 & 0x0F);
 						}
 						else
 						{
-							result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+							registers.A = static_cast<std::uint8_t>(result);
 						}
-
-						auto A = registers.A;
-						registers.A = static_cast<std::uint8_t>(result);
 
 						if (result & 0x100)
 							registers.Flags |= Flag_Carry;
@@ -638,7 +631,9 @@ namespace nvic
 							return true;
 
 						std::uint8_t carry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
-						std::uint16_t result{};
+						std::uint16_t result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+
+						auto A = registers.A;
 
 						if (registers.Flags & Flag_Decimal)
 						{
@@ -656,18 +651,15 @@ namespace nvic
 							if (n2 > 9)
 							{
 								n2 += 6;
-								halfCarry = 1;
+								result |= 0x100;
 							}
 
-							result = (halfCarry << 8) + (n1 & 0x0F) + ((n2 & 0x0F) << 4);
+							registers.A = ((n2 & 0xF) << 4) + (n1 & 0x0F);
 						}
 						else
 						{
-							result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+							registers.A = static_cast<std::uint8_t>(result);
 						}
-
-						auto A = registers.A;
-						registers.A = static_cast<std::uint8_t>(result);
 
 						if (result & 0x100)
 							registers.Flags |= Flag_Carry;
@@ -701,7 +693,9 @@ namespace nvic
 						memory.Read();
 
 						std::uint8_t carry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
-						std::uint16_t result{};
+						std::uint16_t result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+
+						auto A = registers.A;
 
 						if (registers.Flags & Flag_Decimal)
 						{
@@ -719,18 +713,15 @@ namespace nvic
 							if (n2 > 9)
 							{
 								n2 += 6;
-								halfCarry = 1;
+								result |= 0x100;
 							}
 
-							result = (halfCarry << 8) + (n1 & 0x0F) + ((n2 & 0x0F) << 4);
+							registers.A = ((n2 & 0xF) << 4) + (n1 & 0x0F);
 						}
 						else
 						{
-							result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+							registers.A = static_cast<std::uint8_t>(result);
 						}
-
-						auto A = registers.A;
-						registers.A = static_cast<std::uint8_t>(result);
 
 						if (result & 0x100)
 							registers.Flags |= Flag_Carry;
@@ -795,7 +786,9 @@ namespace nvic
 								return true;
 
 							std::uint8_t carry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
-							std::uint16_t result{};
+							std::uint16_t result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+
+							auto A = registers.A;
 
 							if (registers.Flags & Flag_Decimal)
 							{
@@ -813,18 +806,15 @@ namespace nvic
 								if (n2 > 9)
 								{
 									n2 += 6;
-									halfCarry = 1;
+									result |= 0x100;
 								}
 
-								result = (halfCarry << 8) + (n1 & 0x0F) + ((n2 & 0x0F) << 4);
+								registers.A = ((n2 & 0xF) << 4) + (n1 & 0x0F);
 							}
 							else
 							{
-								result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+								registers.A = static_cast<std::uint8_t>(result);
 							}
-
-							auto A = registers.A;
-							registers.A = static_cast<std::uint8_t>(result);
 
 							if (result & 0x100)
 								registers.Flags |= Flag_Carry;
@@ -858,7 +848,9 @@ namespace nvic
 							memory.Read();
 
 							std::uint8_t carry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
-							std::uint16_t result{};
+							std::uint16_t result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+
+							auto A = registers.A;
 
 							if (registers.Flags & Flag_Decimal)
 							{
@@ -876,18 +868,15 @@ namespace nvic
 								if (n2 > 9)
 								{
 									n2 += 6;
-									halfCarry = 1;
+									result |= 0x100;
 								}
 
-								result = (halfCarry << 8) + (n1 & 0x0F) + ((n2 & 0x0F) << 4);
+								registers.A = ((n2 & 0xF) << 4) + (n1 & 0x0F);
 							}
 							else
 							{
-								result = static_cast<std::uint8_t>(registers.A) + static_cast<std::uint8_t>(signals.DataBus) + static_cast<std::uint8_t>(carry);
+								registers.A = static_cast<std::uint8_t>(result);
 							}
-
-							auto A = registers.A;
-							registers.A = static_cast<std::uint8_t>(result);
 
 							if (result & 0x100)
 								registers.Flags |= Flag_Carry;
