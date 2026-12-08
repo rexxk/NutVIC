@@ -70,12 +70,18 @@ namespace nvic
 
 	class VICPanel;
 
+	enum class VICPhase
+	{
+		Phase1,
+		Phase2,
+	};
+
 	class VIC_II
 	{
 	public:
 		VIC_II(Memory& memory, Signals& signals, Registers& registers);
 
-		auto Execute() -> void;
+		auto Execute(VICPhase phase) -> void;
 
 		auto Update() -> void;
 
@@ -109,6 +115,8 @@ namespace nvic
 		bool m_LineFinished{ false };
 		std::uint8_t m_LinesRendered{};
 
+		bool m_ScreenEnable{ false };
+
 		bool m_PendingInterrupt{ false };
 
 		std::uint16_t m_RasterInterruptLine{};
@@ -124,6 +132,11 @@ namespace nvic
 		std::vector<std::uint16_t> m_CData;
 
 		std::uint8_t m_ScreenMode{};
+
+		std::uint8_t m_BorderColorIndex{};
+		std::uint8_t m_BackgroundColorIndex1{};
+		std::uint8_t m_BackgroundColorIndex2{};
+		std::uint8_t m_BackgroundColorIndex3{};
 
 		int m_RowAdjust{ 62 };
 		int m_RasterAdjust{};

@@ -83,7 +83,7 @@ namespace nvic
 		std::memset(m_Pixels.data(), 0, 403 * 312);
 	}
 
-	auto VIC_II::Execute() -> void
+	auto VIC_II::Execute(VICPhase phase) -> void
 	{
 		// New rewrite of the VIC-II functionality
 		// - Keep c-access and g-access data
@@ -98,22 +98,6 @@ namespace nvic
 		auto& vicMemoryPointers = ioMemory->Data[VIC_MemoryPointers];
 		auto& vicControlRegister2 = ioMemory->Data[VIC_ControlRegister2];
 
-		std::uint8_t borderColorIndex = ioMemory->Data[VIC_BorderColor] & 0x0F;
-		std::uint8_t backgroundColorIndex1 = ioMemory->Data[VIC_BackgroundColor0] & 0x0F;
-		std::uint8_t backgroundColorIndex2 = ioMemory->Data[VIC_BackgroundColor1] & 0x0F;
-		std::uint8_t backgroundColorIndex3 = ioMemory->Data[VIC_BackgroundColor2] & 0x0F;
-
-		bool screenEnable = vicControlRegister1 & 0x10;
-
-		m_ScreenMode = 0;
-
-// Multicolor
-		m_ScreenMode |= (vicControlRegister2 & 0x10) ? 0x01 : 0;
-// Bitmap
-		m_ScreenMode |= (vicControlRegister1 & 0x20) ? 0x02 : 0;
-// Extended
-		m_ScreenMode |= (vicControlRegister1 & 0x40) ? 0x04 : 0;
-
 		if (m_Signals.VIC_WriteD019)
 		{
 			if (ioMemory->Data[VIC_InterruptRegister] & 0x80)
@@ -121,47 +105,29 @@ namespace nvic
 				ioMemory->Data[VIC_InterruptRegister] = 0;
 			}
 
-//			ioMemory->Data[VIC_InterruptRegister] = m_Registers.VIC_RasterInterruptRegister;
-
 			m_Signals.VIC_WriteD019 = false;
 		}
 
-//		std::uint16_t currentRasterLine = (m_RasterLine - UpperDisplayRasterLinePAL);
-
-		if (m_RasterLine >= UpperVisibleRasterLinePAL && m_RasterLine <= LowerVisibleRasterLinePAL)
-			m_VisibleRasterLine = true;
-		else
-			m_VisibleRasterLine = false;
-
 		// Read raster interrupt line from latch
 		m_RasterInterruptLine = (m_Registers.VIC_RasterInterruptHighByte << 8) + m_Registers.VIC_RasterInterruptLowByte;
-
-		// Wait for CPU to finish before doing bad line operations
-//		if (m_BadLine && m_Signals.Executing)
-//		{
-//			if (m_Signals.Executing)
-//			{
-//				return;
-//			}
-//		}
 
 		// Act according to cycle
 
 		// Do cycle specific work
 		if (m_CycleCounter == 0)
 		{
-			// Update raster line
-//			m_RasterLine++;
-
-//			if (m_RasterLine++ == 312)
-//				m_RasterLine = 0;
-
 			// Reset VCBase if rasterline = 0
 			if (m_RasterLine == 0)
 			{
 				m_VideoCounterBase = 0;
 			}
-			
+
+			// Is it a visible line?
+			if (m_RasterLine >= UpperVisibleRasterLinePAL && m_RasterLine <= LowerVisibleRasterLinePAL)
+				m_VisibleRasterLine = true;
+			else
+				m_VisibleRasterLine = false;
+
 			// Update raster line register
 			ioMemory->Data[VIC_RasterCounter] = static_cast<std::uint8_t>(m_RasterLine & 0xFF);
 
@@ -173,25 +139,55 @@ namespace nvic
 			// Trigger raster line interrupt if possible
 			if (((m_RasterLine + m_RasterInterruptOffset) == m_RasterInterruptLine) && (vicInterruptEnabled & 0x01))
 				vicInterruptRegister |= 0x81;
-
+		}
+		else if (m_CycleCounter == 11)
+		{
 			// Detect bad line
-			if ((m_RasterLine >= 0x30) && (m_RasterLine <= 0xF7) && ((m_RasterLine & 0x7) == (vicControlRegister1 & 0x7)) && screenEnable)
+			if ((m_RasterLine >= 0x30) && (m_RasterLine <= 0xF7) && ((m_RasterLine & 0x7) == (vicControlRegister1 & 0x7)) && m_ScreenEnable)
 			{
 				m_BadLine = true;
+				m_Signals.Control &= ~Signal_BusAvailable;
 			}
 		}
-		else if (m_CycleCounter == 12)
-		{
-			if (m_BadLine)
-				m_Signals.Control &= ~Signal_BusAvailable;
-		}
-		else if (m_CycleCounter == 14)
+		else if (m_CycleCounter == 13)
 		{
 			m_VideoCounter = m_VideoCounterBase;
 			m_VideoMemoryLineIndex = 0;
 
-			if (m_BadLine)
+			if (m_BadLine && m_ScreenEnable)
 				m_RowCounter = 0;
+
+			m_BorderColorIndex = ioMemory->Data[VIC_BorderColor] & 0x0F;
+			m_BackgroundColorIndex1 = ioMemory->Data[VIC_BackgroundColor0] & 0x0F;
+			m_BackgroundColorIndex2 = ioMemory->Data[VIC_BackgroundColor1] & 0x0F;
+			m_BackgroundColorIndex3 = ioMemory->Data[VIC_BackgroundColor2] & 0x0F;
+
+			m_ScreenEnable = vicControlRegister1 & 0x10;
+
+			m_ScreenMode = 0;
+
+			// Multicolor
+			m_ScreenMode |= (vicControlRegister2 & 0x10) ? 0x01 : 0;
+			// Bitmap
+			m_ScreenMode |= (vicControlRegister1 & 0x20) ? 0x02 : 0;
+			// Extended
+			m_ScreenMode |= (vicControlRegister1 & 0x40) ? 0x04 : 0;
+		}
+		else if (m_CycleCounter == 14)
+		{
+			if (phase == VICPhase::Phase2)
+			{
+				// C-access needed
+				m_CAddress = (vicMemoryPointers & 0xF0) << 6;
+				m_CAddress |= m_VideoCounter;
+				// Adjust for current VIC bank
+				m_CAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_CAddress;
+				m_Memory.Read();
+
+				m_CData[m_VideoMemoryLineIndex] = m_Signals.DataBus + ((ioMemory->Data[0x800 + m_VideoCounter] & 0x0F) << 8);
+			}
 		}
 		else if (m_CycleCounter == 55)
 		{
@@ -224,7 +220,7 @@ namespace nvic
 			if (m_VisibleRasterLine)
 			{
 				for (auto i = 0; i < 8; i++)
-					m_Pixels[((m_CycleCounter - 12) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[borderColorIndex];
+					m_Pixels[((m_CycleCounter - 12) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[m_BorderColorIndex];
 			}
 		}
 		else if (m_CycleCounter >= 16 && m_CycleCounter < 56)
@@ -233,32 +229,28 @@ namespace nvic
 			{
 				if (m_BadLine)
 				{
-					// C-access needed
-					m_CAddress = (vicMemoryPointers & 0xF0) << 6;
-					m_CAddress |= m_VideoCounter;
-					// Adjust for current VIC bank
-					m_CAddress += BankAddress[m_RAMSelect];
+					if (phase == VICPhase::Phase2)
+					{
+						// C-access needed
+						m_CAddress = (vicMemoryPointers & 0xF0) << 6;
+						m_CAddress |= m_VideoCounter;
+						// Adjust for current VIC bank
+						m_CAddress += BankAddress[m_RAMSelect];
 
-//					std::uint8_t cChunk = m_CAddress >> 12;
-//					std::uint16_t cAddress = m_CAddress & 0x0FFF;
+						m_Signals.AddressBus = m_CAddress;
+						m_Memory.Read();
 
-					// Read out the location of the 8x8/4x8 chunk in character/data memory
-//					if (cChunk == ((BankAddress[m_RAMSelect] >> 12) + 1) && !(m_RAMSelect & 0x01))
-//						m_CData[m_VideoMemoryLineIndex] = m_CharROM.Data[cAddress];
-//					else
-//					m_CData[m_VideoMemoryLineIndex] = m_RAM.at(cChunk).Data[cAddress] + ((m_IOMemory.Data[0x800 + m_VideoCounter] & 0x0F) << 8);
-
-					m_Signals.AddressBus = m_CAddress;
-					m_Memory.Read();
-
-					m_CData[m_VideoMemoryLineIndex] = m_Signals.DataBus + ((ioMemory->Data[0x800 + m_VideoCounter] & 0x0F) << 8);
+						m_CData[m_VideoMemoryLineIndex] = m_Signals.DataBus + ((ioMemory->Data[0x800 + m_VideoCounter] & 0x0F) << 8);
+					}
 				}
 
-				if ((m_RasterLine >= UpperDisplayRasterLinePAL) && (m_RasterLine <= LowerDisplayRasterLinePAL) && screenEnable && m_VisibleRasterLine)
+				if (phase == VICPhase::Phase1)
 				{
-					// Main display area
-					switch (m_ScreenMode)
+					if ((m_RasterLine >= UpperDisplayRasterLinePAL) && (m_RasterLine <= LowerDisplayRasterLinePAL) && m_ScreenEnable && m_VisibleRasterLine)
 					{
+						// Main display area
+						switch (m_ScreenMode)
+						{
 						case VIC_ScreenModeStandardCharacter:
 						{
 							std::uint16_t gAddress = (vicMemoryPointers & 0x0E) << 10;
@@ -268,14 +260,6 @@ namespace nvic
 
 							std::uint8_t color = (m_CData[m_VideoMemoryLineIndex] >> 8) & 0xF;
 
-//							std::uint8_t gChunk = gAddress >> 12;
-//							gAddress &= 0x0FFF;
-
-//							if ((gChunk == ((BankAddress[m_RAMSelect] >> 12) + 1)) && !(m_RAMSelect & 0x01))
-//								gData = m_CharROM.Data[gAddress];
-//							else
-//								gData = m_RAM.at(gChunk).Data[gAddress];
-
 							m_Signals.AddressBus = gAddress;
 							m_Memory.Read();
 							std::uint8_t gData = m_Signals.DataBus;
@@ -284,7 +268,7 @@ namespace nvic
 							for (std::uint8_t i = 0; i < 8; i++)
 							{
 								auto pixel = gData & (1 << (7 - i));
-								m_Pixels[((m_CycleCounter - 12) * 8) + i + m_RasterLine * 403] = pixel ? ColorPalette[color] : ColorPalette[backgroundColorIndex1];
+								m_Pixels[((m_CycleCounter - 12) * 8) + i + m_RasterLine * 403] = pixel ? ColorPalette[color] : ColorPalette[m_BackgroundColorIndex1];
 							}
 
 							break;
@@ -297,17 +281,9 @@ namespace nvic
 							gAddress |= (m_RowCounter & 0x07);
 							gAddress += BankAddress[m_RAMSelect];
 
-//							std::uint8_t gChunk = gAddress >> 12;
-//							gAddress &= 0x0FFF;
-
 							m_Signals.AddressBus = gAddress;
 							m_Memory.Read();
 							std::uint8_t gData = m_Signals.DataBus;
-
-//							if ((gChunk == ((BankAddress[m_RAMSelect] >> 12) + 1)) && !(m_RAMSelect & 0x01))
-//								gData = m_CharROM.Data[gAddress];
-//							else
-//								gData = m_RAM.at(gChunk).Data[gAddress];
 
 							std::uint8_t color;
 
@@ -318,9 +294,9 @@ namespace nvic
 								{
 									auto pixelValue = (gData >> ((3 - i) * 2)) & 0x03;
 
-									if (pixelValue == 0) color = backgroundColorIndex1;
-									if (pixelValue == 1) color = backgroundColorIndex2;
-									if (pixelValue == 2) color = backgroundColorIndex3;
+									if (pixelValue == 0) color = m_BackgroundColorIndex1;
+									if (pixelValue == 1) color = m_BackgroundColorIndex2;
+									if (pixelValue == 2) color = m_BackgroundColorIndex3;
 									if (pixelValue == 3) color = (m_CData[m_VideoMemoryLineIndex] >> 8) & 0x7;
 
 									auto location = (m_CycleCounter - 12) * 8 + m_RasterLine * 403 + i * 2;
@@ -333,7 +309,7 @@ namespace nvic
 								for (auto i = 0; i < 8; i++)
 								{
 									auto pixelValue = gData & (1 << (7 - i));
-									m_Pixels[((m_CycleCounter - 12) * 8) + i + m_RasterLine * 403] = pixelValue ? ColorPalette[(m_CData[m_VideoMemoryLineIndex] >> 8) & 0x7] : ColorPalette[backgroundColorIndex1];
+									m_Pixels[((m_CycleCounter - 12) * 8) + i + m_RasterLine * 403] = pixelValue ? ColorPalette[(m_CData[m_VideoMemoryLineIndex] >> 8) & 0x7] : ColorPalette[m_BackgroundColorIndex1];
 								}
 							}
 
@@ -350,11 +326,6 @@ namespace nvic
 							m_Signals.AddressBus = gAddress;
 							m_Memory.Read();
 							std::uint8_t gData = m_Signals.DataBus;
-
-//							std::uint8_t gChunk = gAddress >> 12;
-//							gAddress &= 0x0FFF;
-
-//							gData = m_RAM.at(gChunk).Data[gAddress];
 
 							std::uint8_t color1 = (m_CData[m_VideoMemoryLineIndex] >> 4) & 0x0F;
 							std::uint8_t color0 = (m_CData[m_VideoMemoryLineIndex] >> 0) & 0x0F;
@@ -380,24 +351,16 @@ namespace nvic
 							std::uint8_t color01 = (m_CData[m_VideoMemoryLineIndex] >> 4) & 0x0F;
 							std::uint8_t color10 = (m_CData[m_VideoMemoryLineIndex] >> 0) & 0x0F;
 
-//							std::uint8_t gChunk = gAddress >> 12;
-//							gAddress &= 0x0FFF;
-
 							m_Signals.AddressBus = gAddress;
 							m_Memory.Read();
 							std::uint8_t gData = m_Signals.DataBus;
-
-//							if ((gChunk == ((BankAddress[m_RAMSelect] >> 12) + 1)) && !(m_RAMSelect & 0x01))
-//								gData = m_CharROM.Data[gAddress];
-//							else
-//								gData = m_RAM.at(gChunk).Data[gAddress];
 
 							// Draw character for the current raster line
 							for (std::uint8_t i = 0; i < 4; i++)
 							{
 								auto colorSelect = (gData >> ((3 - i) * 2)) & 0x03;
 
-								if (colorSelect == 0) color = backgroundColorIndex1;
+								if (colorSelect == 0) color = m_BackgroundColorIndex1;
 								if (colorSelect == 1) color = color01;
 								if (colorSelect == 2) color = color10;
 								if (colorSelect == 3) color = color11;
@@ -415,16 +378,17 @@ namespace nvic
 							__debugbreak();
 							break;
 						}
+						}
+
+						m_VideoCounter++;
+						m_VideoMemoryLineIndex++;
+
 					}
-
-					m_VideoCounter++;
-					m_VideoMemoryLineIndex++;
-
-				}
-				else
-				{
-					for (auto i = 0; i < 8; i++)
-						m_Pixels[((m_CycleCounter - 12) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[borderColorIndex];
+					else
+					{
+						for (auto i = 0; i < 8; i++)
+							m_Pixels[((m_CycleCounter - 12) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[m_BorderColorIndex];
+					}
 				}
 			}
 		}
@@ -433,11 +397,12 @@ namespace nvic
 			if (m_VisibleRasterLine)
 			{
 				for (auto i = 0; i < 8; i++)
-					m_Pixels[((m_CycleCounter - 12) * 8) + i + ((m_RasterLine - UpperVisibleRasterLinePAL) * 403)] = ColorPalette[borderColorIndex];
+					m_Pixels[((m_CycleCounter - 12) * 8) + i + ((m_RasterLine - UpperVisibleRasterLinePAL) * 403)] = ColorPalette[m_BorderColorIndex];
 			}
 		}
 
-		m_CycleCounter++;
+		if (phase == VICPhase::Phase1)
+			m_CycleCounter++;
 
 		if (m_CycleCounter > 62)
 			m_CycleCounter = 0;
