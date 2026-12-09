@@ -111,6 +111,15 @@ namespace nvic
 		// Read raster interrupt line from latch
 		m_RasterInterruptLine = (m_Registers.VIC_RasterInterruptHighByte << 8) + m_Registers.VIC_RasterInterruptLowByte;
 
+		// Trigger raster interrupt if 
+		if ((m_Signals.VIC_RasterInterruptTrigger) && (m_RasterInterruptLine == m_RasterLine) && !m_Signals.VIC_InterruptLineTriggered && (vicInterruptEnabled & 0x01))
+		{
+			vicInterruptRegister |= 0x81;
+			m_Signals.VIC_InterruptLineTriggered = true;
+		}
+
+		m_Signals.VIC_RasterInterruptTrigger = false;
+
 		// Act according to cycle
 
 		if (phase == VICPhase::Phase1)
@@ -122,62 +131,74 @@ namespace nvic
 		// Do cycle specific work
 		if (m_CycleCounter == 0)
 		{
-			// Reset VCBase if rasterline = 0
-			if (m_RasterLine == 0)
+			if (phase == VICPhase::Phase1)
 			{
-				m_VideoCounterBase = 0;
+				// Reset VCBase if rasterline = 0
+				if (m_RasterLine == 0)
+				{
+					m_VideoCounterBase = 0;
+				}
+
+				// Is it a visible line?
+				if (m_RasterLine >= UpperVisibleRasterLinePAL && m_RasterLine <= LowerVisibleRasterLinePAL)
+					m_VisibleRasterLine = true;
+				else
+					m_VisibleRasterLine = false;
+
+				// Update raster line register
+				ioMemory->Data[VIC_RasterCounter] = static_cast<std::uint8_t>(m_RasterLine & 0xFF);
+
+				if (m_RasterLine & 0x100)
+					ioMemory->Data[VIC_ControlRegister1] |= (1 << 7);
+				else
+					ioMemory->Data[VIC_ControlRegister1] &= ~(1 << 7);
+
+				// Trigger raster line interrupt if possible
+				if (((m_RasterLine + m_RasterInterruptOffset) == m_RasterInterruptLine) && (vicInterruptEnabled & 0x01) && !(m_Signals.VIC_InterruptLineTriggered))
+				{
+					vicInterruptRegister |= 0x81;
+					m_Signals.VIC_InterruptLineTriggered = true;
+				}
 			}
-
-			// Is it a visible line?
-			if (m_RasterLine >= UpperVisibleRasterLinePAL && m_RasterLine <= LowerVisibleRasterLinePAL)
-				m_VisibleRasterLine = true;
-			else
-				m_VisibleRasterLine = false;
-
-			// Update raster line register
-			ioMemory->Data[VIC_RasterCounter] = static_cast<std::uint8_t>(m_RasterLine & 0xFF);
-
-			if (m_RasterLine & 0x100)
-				ioMemory->Data[VIC_ControlRegister1] |= (1 << 7);
-			else
-				ioMemory->Data[VIC_ControlRegister1] &= ~(1 << 7);
-
-			// Trigger raster line interrupt if possible
-			if (((m_RasterLine + m_RasterInterruptOffset) == m_RasterInterruptLine) && (vicInterruptEnabled & 0x01))
-				vicInterruptRegister |= 0x81;
 		}
 		else if (m_CycleCounter == 11)
 		{
-			// Detect bad line
-			if ((m_RasterLine >= 0x30) && (m_RasterLine <= 0xF7) && ((m_RasterLine & 0x7) == (vicControlRegister1 & 0x7)) && m_ScreenEnable)
+			if (phase == VICPhase::Phase1)
 			{
-				m_BadLine = true;
-				m_Signals.Control &= ~Signal_BusAvailable;
+				// Detect bad line
+				if ((m_RasterLine >= 0x30) && (m_RasterLine <= 0xF7) && ((m_RasterLine & 0x7) == (vicControlRegister1 & 0x7)) && m_ScreenEnable)
+				{
+					m_BadLine = true;
+					m_Signals.Control &= ~Signal_BusAvailable;
+				}
 			}
 		}
 		else if (m_CycleCounter == 12)
 		{
-			m_VideoCounter = m_VideoCounterBase;
-			m_VideoMemoryLineIndex = 0;
+			if (phase == VICPhase::Phase1)
+			{
+				m_VideoCounter = m_VideoCounterBase;
+				m_VideoMemoryLineIndex = 0;
 
-			if (m_BadLine && m_ScreenEnable)
-				m_RowCounter = 0;
+				if (m_BadLine && m_ScreenEnable)
+					m_RowCounter = 0;
 
-			m_BorderColorIndex = ioMemory->Data[VIC_BorderColor] & 0x0F;
-			m_BackgroundColorIndex1 = ioMemory->Data[VIC_BackgroundColor0] & 0x0F;
-			m_BackgroundColorIndex2 = ioMemory->Data[VIC_BackgroundColor1] & 0x0F;
-			m_BackgroundColorIndex3 = ioMemory->Data[VIC_BackgroundColor2] & 0x0F;
+				m_BorderColorIndex = ioMemory->Data[VIC_BorderColor] & 0x0F;
+				m_BackgroundColorIndex1 = ioMemory->Data[VIC_BackgroundColor0] & 0x0F;
+				m_BackgroundColorIndex2 = ioMemory->Data[VIC_BackgroundColor1] & 0x0F;
+				m_BackgroundColorIndex3 = ioMemory->Data[VIC_BackgroundColor2] & 0x0F;
 
-			m_ScreenEnable = vicControlRegister1 & 0x10;
+				m_ScreenEnable = vicControlRegister1 & 0x10;
 
-			m_ScreenMode = 0;
+				m_ScreenMode = 0;
 
-			// Multicolor
-			m_ScreenMode |= (vicControlRegister2 & 0x10) ? 0x01 : 0;
-			// Bitmap
-			m_ScreenMode |= (vicControlRegister1 & 0x20) ? 0x02 : 0;
-			// Extended
-			m_ScreenMode |= (vicControlRegister1 & 0x40) ? 0x04 : 0;
+				// Multicolor
+				m_ScreenMode |= (vicControlRegister2 & 0x10) ? 0x01 : 0;
+				// Bitmap
+				m_ScreenMode |= (vicControlRegister1 & 0x20) ? 0x02 : 0;
+				// Extended
+				m_ScreenMode |= (vicControlRegister1 & 0x40) ? 0x04 : 0;
+			}
 		}
 		else if (m_CycleCounter == 15)
 		{
@@ -218,6 +239,8 @@ namespace nvic
 
 			if (m_BadLine)
 				m_BadLine = false;
+
+			m_Signals.VIC_InterruptLineTriggered = false;
 		}
 
 

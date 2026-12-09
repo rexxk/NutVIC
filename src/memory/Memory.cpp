@@ -79,8 +79,8 @@ namespace nvic
 		{
 			m_Signals.WriteToIO = false;
 
-			if (address == 0x011) { m_Registers.VIC_RasterInterruptHighByte = (m_Signals.DataBus & 0x80) ? 1 : 0; }
-			if (address == 0x012) { m_Registers.VIC_RasterInterruptLowByte = m_Signals.DataBus; return; }
+			if (address == 0x011) { if (m_Signals.DataBus & 0x80) { m_Registers.VIC_RasterInterruptHighByte = 1; m_Signals.VIC_RasterInterruptTrigger = true; } else { m_Registers.VIC_RasterInterruptHighByte = 0; } }
+			if (address == 0x012) { m_Registers.VIC_RasterInterruptLowByte = m_Signals.DataBus; m_Signals.VIC_RasterInterruptTrigger = true; return; }
 
 			if (address == 0x019) { m_Registers.VIC_RasterInterruptRegister = m_Signals.DataBus; m_Signals.VIC_WriteD019 = true; }
 			if (address == 0xC00) { m_Signals.CIA_WriteDC00 = true; }

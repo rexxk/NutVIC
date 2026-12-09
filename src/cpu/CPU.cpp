@@ -214,14 +214,6 @@ namespace nvic
 		m_Memory = memory;
 	}
 
-	auto CPU::ExecuteThread() -> void
-	{
-		while (m_Running.load())
-		{
-
-		}
-	}
-
 	auto CPU::Update() -> void
 	{
 		m_Signals.CPU_IOPort &= 0xEF;
@@ -231,8 +223,6 @@ namespace nvic
 		m_Signals.AddressBus = 0x0001;
 		m_Signals.DataBus = m_Signals.CPU_IOPort;
 		m_Memory->Write();
-
-//		m_Memory->WriteZeropageAddress(0x0001, m_Signals.CPU_IOPort);
 	}
 
 	auto CPU::Execute() -> bool
@@ -345,18 +335,6 @@ namespace nvic
 		}
 
 		return true;
-	}
-
-	auto CPU::Start() -> void
-	{
-		m_Running.store(true);
-		m_Thread = std::jthread(&CPU::ExecuteThread, this);
-	}
-
-	auto CPU::Stop() -> void
-	{
-		m_Running.store(false);
-		m_Thread.join();
 	}
 
 	auto CPU::SingleShot() -> void

@@ -57,6 +57,8 @@ namespace nvic
 		bool CIA_WriteDC07{ false };
 
 		bool VIC_WriteD019{ false };
+		bool VIC_RasterInterruptTrigger{ false };
+		bool VIC_InterruptLineTriggered{ false };
 
 		bool Datassette_SENSE{ true };
 		bool Datassette_MOTOR{ true };

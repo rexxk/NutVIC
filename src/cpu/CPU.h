@@ -40,9 +40,6 @@ namespace nvic
 
 		auto GetRegisters() -> Registers& { return m_Registers; }
 
-		auto Start() -> void;
-		auto Stop() -> void;
-
 		auto SingleShot() -> void;
 
 		auto GetLastExecutionTime() const -> const std::uint64_t { return m_OpCodeExecutionTime; }
@@ -53,8 +50,6 @@ namespace nvic
 		auto GetOpsRun() const -> const std::uint64_t { return m_OpsRun; }
 
 	private:
-		auto ExecuteThread() -> void;
-
 		auto FetchOperand(bool resetVector) -> void;
 
 	private:
