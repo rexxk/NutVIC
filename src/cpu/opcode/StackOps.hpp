@@ -32,6 +32,7 @@ namespace nvic
 						signals.AddressBus = 0x100 + registers.StackPointer--;
 						signals.DataBus = registers.InternalRegister8;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						signals.Executing = false;
 						return true;
@@ -95,6 +96,7 @@ namespace nvic
 						signals.AddressBus = 0x100 + registers.StackPointer--;
 						signals.DataBus = registers.A;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						signals.Executing = false;
 						return true;

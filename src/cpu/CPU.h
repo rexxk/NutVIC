@@ -73,6 +73,9 @@ namespace nvic
 		std::uint64_t m_OpsRun{};
 
 		std::array<OpCodeFn, 256> m_OpCodes;
+	
+		std::uint16_t m_AddressBus{};
+		std::uint8_t m_DataBus{};
 	};
 
 }

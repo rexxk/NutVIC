@@ -34,8 +34,6 @@ namespace nvic
 		};
 
 
-//	CPU::CPU(Clock& clock, Signals& signals)
-//		: m_Clock(clock), m_Signals(signals)
 	CPU::CPU(Signals& signals)
 		: m_Signals(signals)
 	{
@@ -227,112 +225,59 @@ namespace nvic
 
 	auto CPU::Execute() -> bool
 	{
-		std::uint64_t startCycle{};
 		std::uint64_t cycleCount{};
-		std::uint64_t elapsedCycles{};
-
-		std::uint64_t hostStartCycle{};
 		std::uint64_t hostExecutionStartCycle{};
 
-//		auto cpuClockDelay = m_Clock.CPUClockDelay();
-
-//		while (m_Running)
+		// Jump and Run control should be moved outside clock routine.
+		if (m_Signals.JumpTo)
 		{
-			hostStartCycle = __rdtsc();
-//			startCycle = m_Clock.CPUClockCycles();
+			m_RunMode = RunMode::Continuous;
 
-			if (m_Signals.JumpTo)
+			if (m_Registers.PC == (m_Signals.JumpToAddress + 1))
 			{
-				m_RunMode = RunMode::Continuous;
-
-				if (m_Registers.PC == (m_Signals.JumpToAddress + 1))
-				{
-					m_RunMode = RunMode::Step;
-					m_Signals.JumpTo = false;
-				}
+				m_RunMode = RunMode::Step;
+				m_Signals.JumpTo = false;
 			}
-
-			if (m_RunMode == RunMode::Step)
-			{
-				if (!m_SingleShot)
-					return false;
-//					continue;
-
-				m_SingleShot.store(false);
-
-//				std::println("Single shot");
-			}
-
-			// This should happen before VIC badline cycles
-			if (!(m_Signals.Control & Signal_BusAvailable) && !m_Signals.Executing)
-				return true;
-
-			// This should happen during VIC badline control cycles
-			if (!(m_Signals.Control & Signal_AddressEnableControl))
-				return true;
-
-			m_Signals.ControlUI = m_Signals.Control;
-
-//			if (m_Registers.PC >= 0xFDDD && m_Registers.PC < 0xFDE2)
-//			if (m_OpsRun > 10500)
-//			if (m_Signals.Break || m_Registers.PC == 0xFF5E)
-//			{
-//				m_RunMode = RunMode::Step;
-//				m_Signals.Break = false;
-//			}
-
-//			if (m_Signals.Control & Signal_AddressEnableControl && m_Signals.Control & Signal_ClockPhase1 && m_Signals.BusAvailable)
-//			{
-//				m_Signals.BusAvailable = true;
-
-				hostExecutionStartCycle = __rdtsc();
-
-				// Execute
-				if (!m_Signals.Executing)
-				{
-					FetchOperand(m_Registers.PC == ResetVector);
-					m_Signals.Executing = true;
-					m_Signals.ExecutionCycle = 0;
-					m_OpsRun++;
-
-//					if (m_Registers.ActiveOperand == 0x55)
-//					if (m_Registers.ActiveOperand == 0x91 && m_Signals.AddressBus == 0x0000)
-//						m_RunMode = RunMode::Step;
-				}
-				else
-				{
-					if (!m_OpCodes[m_Registers.ActiveOperand](m_Registers, m_Signals, *m_Memory))
-						m_RunMode = RunMode::Step;
-				}
-				//			auto cycles = m_OpCodes[m_Operand](m_Registers, m_Signals, *m_Memory);
-
-				//			if (cycles == 0)
-
-				m_DecoderHostExecutionTime = __rdtsc() - hostExecutionStartCycle;
-
-				//			cycleCount = m_Clock.CPUClockCycles() - startCycle;
-
-				if (m_RunMode == RunMode::Step)
-				{
-					m_OpCodeExecutionTime = cycleCount;
-					//				m_OpCodeCycles = cycles;
-				}
-
-				// Delay, wait until cycleCount equals operation cycle time
-//				while ((m_DecoderHostCycleTime = __rdtsc() - hostStartCycle) < cpuClockDelay);
-				//			do
-				//			{
-				//				m_DecoderCycleTime = m_Clock.CPUClockCycles() - startCycle;
-				//			m_DecoderHostCycleTime = __rdtsc() - hostStartCycle;
-				//			} while (m_DecoderHostCycleTime < m_Clock.CPUClockDelay());
-				//			} while (m_DecoderHostCycleTime < cycles * m_Clock.CPUClockDelay());
-
-//				m_Signals.BusAvailable = false;
-//				m_Signals.CPU_IOPort = m_Memory->ReadAddress(0x0001);
-//			}
-				m_Signals.AddressBusUI = m_Signals.AddressBus;
-				m_Signals.DataBusUI = m_Signals.DataBus;
 		}
+
+		if (m_RunMode == RunMode::Step)
+		{
+			if (!m_SingleShot)
+				return false;
+
+			m_SingleShot.store(false);
+		}
+
+		m_Signals.ControlUI = m_Signals.Control;
+
+		hostExecutionStartCycle = __rdtsc();
+
+		// Execute
+		if (!m_Signals.Executing)
+		{
+			FetchOperand(m_Registers.PC == ResetVector);
+			m_Signals.Executing = true;
+			m_Signals.ExecutionCycle = 0;
+			m_OpsRun++;
+		}
+		else
+		{
+			if (!m_OpCodes[m_Registers.ActiveOperand](m_Registers, m_Signals, *m_Memory))
+				m_RunMode = RunMode::Step;
+
+			if (!m_Signals.Executing)
+				m_Signals.CPU_IsWriting = false;
+		}
+
+		m_DecoderHostExecutionTime = __rdtsc() - hostExecutionStartCycle;
+
+		if (m_RunMode == RunMode::Step)
+		{
+			m_OpCodeExecutionTime = cycleCount;
+		}
+
+		m_Signals.AddressBusUI = m_Signals.AddressBus;
+		m_Signals.DataBusUI = m_Signals.DataBus;
 
 		return true;
 	}
@@ -349,35 +294,32 @@ namespace nvic
 
 	auto CPU::FetchOperand(bool resetVector) -> void
 	{
+		// Check for interrupts
 		if (!m_Signals.DisableInterrupts && m_Signals.InterruptRequest && !(m_Registers.Flags & Flag_Interrupt))
 		{
 			m_Signals.DataBus = 0xFF;
 			m_Registers.ActiveOperand = 0xFF;
-			m_Signals.Executing = true;
-			m_Signals.ExecutionCycle = 0;
-//			m_Signals.InterruptRequest = false;
 			m_Signals.Control |= Signal_BusAvailable;
-
-//			std::println("Interrupt : {:02x}  ({:02x})", m_Memory->GetChunks()[0xD][2]->Data[0xC0D], m_Registers.CIA1_InterruptMask);
 
 			return;
 		}
 
+		// Reset vector?
 		if (resetVector)
 		{
 			m_Signals.AddressBus = ResetVector;
 			m_Signals.DataBus = 0x4C;
 			m_Registers.ActiveOperand = 0x4C;	// JMP
-			m_Signals.Executing = true;
-			m_Signals.ExecutionCycle = 0;
 			m_Signals.Control |= Signal_BusAvailable;
 
 			return;
 		}
 
+		// Update log data
 		m_Registers.SecondLastPC = m_Registers.LastPC;
 		m_Registers.LastPC = m_Registers.PC;
 
+		// Get operand data
 		m_Signals.AddressBus = m_Registers.PC++;
 		m_Memory->Read();
 		m_Registers.SecondLastOperand = m_Registers.LastOperand;

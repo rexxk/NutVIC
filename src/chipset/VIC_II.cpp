@@ -138,7 +138,7 @@ namespace nvic
 				{
 					m_VideoCounterBase = 0;
 				}
-
+				
 				// Is it a visible line?
 				if (m_RasterLine >= UpperVisibleRasterLinePAL && m_RasterLine <= LowerVisibleRasterLinePAL)
 					m_VisibleRasterLine = true;
@@ -182,23 +182,24 @@ namespace nvic
 
 				if (m_BadLine && m_ScreenEnable)
 					m_RowCounter = 0;
-
-				m_BorderColorIndex = ioMemory->Data[VIC_BorderColor] & 0x0F;
-				m_BackgroundColorIndex1 = ioMemory->Data[VIC_BackgroundColor0] & 0x0F;
-				m_BackgroundColorIndex2 = ioMemory->Data[VIC_BackgroundColor1] & 0x0F;
-				m_BackgroundColorIndex3 = ioMemory->Data[VIC_BackgroundColor2] & 0x0F;
-
-				m_ScreenEnable = vicControlRegister1 & 0x10;
-
-				m_ScreenMode = 0;
-
-				// Multicolor
-				m_ScreenMode |= (vicControlRegister2 & 0x10) ? 0x01 : 0;
-				// Bitmap
-				m_ScreenMode |= (vicControlRegister1 & 0x20) ? 0x02 : 0;
-				// Extended
-				m_ScreenMode |= (vicControlRegister1 & 0x40) ? 0x04 : 0;
 			}
+
+
+			m_BorderColorIndex = ioMemory->Data[VIC_BorderColor] & 0x0F;
+			m_BackgroundColorIndex1 = ioMemory->Data[VIC_BackgroundColor0] & 0x0F;
+			m_BackgroundColorIndex2 = ioMemory->Data[VIC_BackgroundColor1] & 0x0F;
+			m_BackgroundColorIndex3 = ioMemory->Data[VIC_BackgroundColor2] & 0x0F;
+
+			m_ScreenEnable = vicControlRegister1 & 0x10;
+
+			m_ScreenMode = 0;
+
+			// Multicolor
+			m_ScreenMode |= (vicControlRegister2 & 0x10) ? 0x01 : 0;
+			// Bitmap
+			m_ScreenMode |= (vicControlRegister1 & 0x20) ? 0x02 : 0;
+			// Extended
+			m_ScreenMode |= (vicControlRegister1 & 0x40) ? 0x04 : 0;
 		}
 		else if (m_CycleCounter == 15)
 		{
@@ -222,23 +223,28 @@ namespace nvic
 		}
 		else if (m_CycleCounter == 58)
 		{
-			if (m_RowCounter == 7)
+			if (phase == VICPhase::Phase1)
 			{
-//				vicControlRegister1 &= ~0x10;
-				m_VideoCounterBase = m_VideoCounter;
-			}
-			else
-			{
-				m_RowCounter++;
+				if (m_RowCounter == 7)
+				{
+					m_VideoCounterBase = m_VideoCounter;
+				}
+				else
+				{
+					m_RowCounter++;
+				}
 			}
 		}
 		else if (m_CycleCounter == 62)
 		{
-			if (m_RasterLine++ == 312)
-				m_RasterLine = 0;
+			if (phase == VICPhase::Phase1)
+			{
+				if (m_RasterLine++ == 312)
+					m_RasterLine = 0;
 
-			if (m_BadLine)
-				m_BadLine = false;
+				if (m_BadLine)
+					m_BadLine = false;
+			}
 
 			m_Signals.VIC_InterruptLineTriggered = false;
 		}
@@ -246,7 +252,7 @@ namespace nvic
 
 		if (m_CycleCounter >= 12 && m_CycleCounter < 16)
 		{
-			if (m_VisibleRasterLine)
+			if (m_VisibleRasterLine && (phase == VICPhase::Phase1))
 			{
 				for (auto i = 0; i < 8; i++)
 					m_Pixels[((m_CycleCounter - 12) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[m_BorderColorIndex];
@@ -402,7 +408,7 @@ namespace nvic
 							m_Pixels[((m_CycleCounter - 12) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[m_BorderColorIndex];
 					}
 				}
-				else if (phase == VICPhase::Phase2)
+				else if ((phase == VICPhase::Phase2) && (m_CycleCounter < 55))
 				{
 					// C-access needed
 					m_CAddress = (vicMemoryPointers & 0xF0) << 6;
@@ -420,7 +426,7 @@ namespace nvic
 		}
 		else if (m_CycleCounter >= 56 && m_CycleCounter < 60)
 		{
-			if (m_VisibleRasterLine)
+			if (m_VisibleRasterLine && (phase == VICPhase::Phase1))
 			{
 				for (auto i = 0; i < 8; i++)
 					m_Pixels[((m_CycleCounter - 12) * 8) + i + ((m_RasterLine - UpperVisibleRasterLinePAL) * 403)] = ColorPalette[m_BorderColorIndex];

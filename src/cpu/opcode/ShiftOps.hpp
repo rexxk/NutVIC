@@ -39,6 +39,7 @@ namespace nvic
 					{
 						signals.AddressBus = registers.BaseAddress;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						if (registers.InternalRegister8 & 0x80)
 							registers.Flags |= Flag_Carry;
@@ -55,6 +56,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						signals.DataBus = registers.InternalRegister8;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						if (registers.InternalRegister8 == 0)
 							registers.Flags |= Flag_Zero;
@@ -135,6 +137,7 @@ namespace nvic
 					{
 						signals.AddressBus = registers.BaseAddress;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						if (registers.InternalRegister8 & 0x80)
 							registers.Flags |= Flag_Carry;
@@ -151,6 +154,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						signals.DataBus = registers.InternalRegister8;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						if (registers.InternalRegister8 == 0)
 							registers.Flags |= Flag_Zero;
@@ -206,6 +210,7 @@ namespace nvic
 					{
 						signals.AddressBus = registers.BaseAddress;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						if (registers.InternalRegister8 & 0x80)
 							registers.Flags |= Flag_Carry;
@@ -232,6 +237,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						signals.DataBus = registers.InternalRegister8;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						signals.Executing = false;
 						return true;
@@ -292,6 +298,7 @@ namespace nvic
 
 						signals.AddressBus = registers.BaseAddress;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						if (registers.InternalRegister8 & 0x80)
 							registers.Flags |= Flag_Carry;
@@ -318,6 +325,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						signals.DataBus = registers.InternalRegister8;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						signals.Executing = false;
 						return true;
@@ -355,6 +363,7 @@ namespace nvic
 					{
 						signals.AddressBus = registers.BaseAddress;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						std::uint8_t oldCarry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
 
@@ -374,6 +383,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						signals.DataBus = registers.InternalRegister8;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						if (registers.InternalRegister8 == 0)
 							registers.Flags |= Flag_Zero;
@@ -457,6 +467,7 @@ namespace nvic
 					{
 						signals.AddressBus = registers.BaseAddress;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						std::uint8_t oldCarry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
 
@@ -476,6 +487,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						signals.DataBus = registers.InternalRegister8;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						if (registers.InternalRegister8 == 0)
 							registers.Flags |= Flag_Zero;
@@ -532,6 +544,7 @@ namespace nvic
 					{
 						signals.AddressBus = registers.BaseAddress;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						std::uint8_t oldCarry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
 
@@ -551,6 +564,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						signals.DataBus = registers.InternalRegister8;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						if (registers.InternalRegister8 == 0)
 							registers.Flags |= Flag_Zero;
@@ -620,6 +634,7 @@ namespace nvic
 					{
 						signals.AddressBus = registers.BaseAddress;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						std::uint8_t oldCarry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
 
@@ -639,6 +654,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						signals.DataBus = registers.InternalRegister8;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						if (registers.InternalRegister8 == 0)
 							registers.Flags |= Flag_Zero;
@@ -685,6 +701,7 @@ namespace nvic
 					{
 						signals.AddressBus = registers.BaseAddress;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						if (registers.InternalRegister8 & 0x01)
 							registers.Flags |= Flag_Carry;
@@ -701,6 +718,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						signals.DataBus = registers.InternalRegister8;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						if (registers.InternalRegister8 == 0)
 							registers.Flags |= Flag_Zero;
@@ -775,6 +793,7 @@ namespace nvic
 					{
 						signals.AddressBus = registers.BaseAddress;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						if (registers.InternalRegister8 & 0x01)
 							registers.Flags |= Flag_Carry;
@@ -791,6 +810,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						signals.DataBus = registers.InternalRegister8;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						if (registers.InternalRegister8 == 0)
 							registers.Flags |= Flag_Zero;
@@ -843,6 +863,7 @@ namespace nvic
 					{
 						signals.AddressBus = registers.BaseAddress;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						if (registers.InternalRegister8 & 0x01)
 							registers.Flags |= Flag_Carry;
@@ -866,6 +887,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						signals.DataBus = registers.InternalRegister8;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						signals.Executing = false;
 						return true;
@@ -925,6 +947,7 @@ namespace nvic
 					{
 						signals.AddressBus = registers.BaseAddress;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						if (registers.InternalRegister8 & 0x01)
 							registers.Flags |= Flag_Carry;
@@ -941,6 +964,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						signals.DataBus = registers.InternalRegister8;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						if (registers.InternalRegister8 == 0)
 							registers.Flags |= Flag_Zero;
@@ -984,6 +1008,7 @@ namespace nvic
 					{
 						signals.AddressBus = registers.BaseAddress;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						std::uint8_t oldCarry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
 
@@ -1003,6 +1028,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						signals.DataBus = registers.InternalRegister8;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						if (registers.InternalRegister8 == 0)
 							registers.Flags |= Flag_Zero;
@@ -1086,6 +1112,7 @@ namespace nvic
 					{
 						signals.AddressBus = registers.BaseAddress;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						std::uint8_t oldCarry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
 
@@ -1115,6 +1142,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						signals.DataBus = registers.InternalRegister8;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						signals.Executing = false;
 						return true;
@@ -1160,6 +1188,7 @@ namespace nvic
 					{
 						signals.AddressBus = registers.BaseAddress;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						std::uint8_t oldCarry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
 
@@ -1189,6 +1218,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						signals.DataBus = registers.InternalRegister8;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						signals.Executing = false;
 						return true;
@@ -1248,6 +1278,7 @@ namespace nvic
 					{
 						signals.AddressBus = registers.BaseAddress;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						std::uint8_t oldCarry = static_cast<std::uint8_t>(registers.Flags & Flag_Carry);
 
@@ -1277,6 +1308,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						signals.DataBus = registers.InternalRegister8;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						signals.Executing = false;
 						return true;

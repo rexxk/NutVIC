@@ -31,6 +31,7 @@ namespace nvic
 
 		bool Executing{};
 		std::uint8_t ExecutionCycle{};
+		bool CPU_IsWriting{ false };
 
 		std::uint8_t DataBusUI{};
 		std::uint16_t AddressBusUI{};

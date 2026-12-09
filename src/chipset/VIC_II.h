@@ -106,7 +106,7 @@ namespace nvic
 
 		std::uint8_t m_BaseAddress{};
 
-		std::uint16_t m_CycleCounter{};
+		std::uint16_t m_CycleCounter{ 0xFFFF };
 		std::uint16_t m_RasterLine{};
 		bool m_VisibleRasterLine{ false };
 

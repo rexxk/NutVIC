@@ -12,7 +12,7 @@
 
 namespace nvic
 {
-
+	std::uint8_t writeCounter{};
 	constexpr std::uint64_t CrystalFrequencyNTSC = 14'318'180;
 	constexpr std::uint64_t CrystalFrequencyPAL = 17'734'475;
 
@@ -164,11 +164,31 @@ namespace nvic
 				{
 					m_Signals.Control |= Signal_ClockPhase1;
 
-					m_CPU.Update();
+					// Execute CPU in phase2, or finalize if VIC takes control
+//					if ((m_Signals.Control & Signal_BusAvailable) || (!(m_Signals.Control & Signal_BusAvailable) && (m_Signals.CPU_IsWriting && !(m_Signals.Control & Signal_AddressEnableControl))))
 
-					if (m_Signals.Control & Signal_BusAvailable)
+					// To let VIC run in phase 2, the following should be cleared
+					// BusAvailable = false, IsWriting = false
+
+					bool busAvailable = m_Signals.Control & Signal_BusAvailable;
+
+					if (busAvailable && (m_Signals.Control & Signal_AddressEnableControl))
 					{
+						m_CPU.Update();
 						m_CPU.Execute();
+						writeCounter = 0;
+					}
+					else if (!(m_Signals.Control & Signal_AddressEnableControl) && m_Signals.CPU_IsWriting)
+					{
+						m_Signals.Control |= Signal_BusAvailable;
+						m_CPU.Update();
+						m_CPU.Execute();
+						m_Signals.Control &= ~Signal_BusAvailable;
+
+						writeCounter++;
+
+						if (writeCounter > 3)
+							__debugbreak();
 					}
 					else
 					{
@@ -181,11 +201,11 @@ namespace nvic
 						m_Datassette.Read(m_CPUClockTicks);
 					}
 
-					m_CIA1.Update();
-					m_CIA2.Update();
-
 					m_Keyboard.Update();
 					m_Joystick.Update();
+
+					m_CIA1.Update();
+					m_CIA2.Update();
 
 					m_CPUClockTicks++;
 					TicksPerSecond++;

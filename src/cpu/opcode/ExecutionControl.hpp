@@ -28,6 +28,7 @@ namespace nvic
 						signals.AddressBus = 0x100 + registers.StackPointer--;
 						signals.DataBus = registers.PC >> 8;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -37,6 +38,7 @@ namespace nvic
 						signals.AddressBus = 0x100 + registers.StackPointer--;
 						signals.DataBus = registers.PC & 0xFF;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -48,6 +50,7 @@ namespace nvic
 						signals.AddressBus = 0x100 + registers.StackPointer--;
 						signals.DataBus = registers.Flags;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						return true;
 					}
@@ -385,6 +388,7 @@ namespace nvic
 						signals.AddressBus = 0x100 + registers.StackPointer--;
 						signals.DataBus = registers.PC >> 8;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -394,6 +398,7 @@ namespace nvic
 						signals.AddressBus = 0x100 + registers.StackPointer--;
 						signals.DataBus = registers.PC & 0xFF;
 						memory.Write();
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -404,6 +409,7 @@ namespace nvic
 						registers.InternalRegister8 = registers.Flags;
 						signals.DataBus = registers.InternalRegister8;
 						memory.Write();
+						signals.CPU_IsWriting = false;
 
 						registers.Flags |= Flag_Interrupt | Flag_Unused;
 
