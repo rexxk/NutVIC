@@ -162,13 +162,6 @@ namespace nvic
 
 				if ((cpuHalfClockTicks & 0x1) == 0)
 				{
-					m_Signals.Control &= ~Signal_ClockPhase1;
-
-					m_VIC2.Update();
-					m_VIC2.Execute(VICPhase::Phase1);
-				}
-				else
-				{
 					m_Signals.Control |= Signal_ClockPhase1;
 
 					m_CPU.Update();
@@ -196,6 +189,13 @@ namespace nvic
 
 					m_CPUClockTicks++;
 					TicksPerSecond++;
+				}
+				else
+				{
+					m_Signals.Control &= ~Signal_ClockPhase1;
+
+					m_VIC2.Update();
+					m_VIC2.Execute(VICPhase::Phase1);
 				}
 
 				while (cpuClockElapsed < cpuClockHalfPhaseDelay)
