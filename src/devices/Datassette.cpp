@@ -55,7 +55,8 @@ namespace nvic
 
 	auto Datassette::Read(std::uint64_t cpuClockTicks) -> void
 	{
-		auto elapsedTicks = cpuClockTicks - m_StartCycleTick;
+//		auto elapsedTicks = cpuClockTicks - m_StartCycleTick;
+		auto elapsedTicks = m_Ticks++ - m_StartCycleTick;
 
 		if (!m_IsWaiting)
 		{
@@ -79,7 +80,8 @@ namespace nvic
 			m_IsWaiting = false;
 
 			m_Signals.Datassette_READ = true;
-			m_StartCycleTick = cpuClockTicks;
+//			m_StartCycleTick = cpuClockTicks;
+			m_StartCycleTick = m_Ticks;
 
 			if (m_FilePointer >= m_Image.DataSize)
 			{

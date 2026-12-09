@@ -17,7 +17,7 @@ namespace nvic
 	CIA::CIA(std::uint8_t id, MemoryChunk& ioMemory, Signals& signals, Registers& registers)
 		: m_ID(id), m_Memory(ioMemory), m_Signals(signals), m_Registers(registers)
 	{
-		m_TODClock = TODClockNTSC;
+		m_TODClock = TODClockPAL;
 
 //		if (id == 0)
 //		{
@@ -81,10 +81,12 @@ namespace nvic
 
 		if (m_Signals.Datassette_READ)
 		{
+			m_Signals.Datassette_READ = false;
+			interruptControl |= 0x10;
+
 			if (m_Registers.CIA1_InterruptMask & 0x10)
 			{
-				interruptControl |= 0x90;
-				m_Signals.Datassette_READ = false;
+				interruptControl |= 0x80;
 			}
 		}
 

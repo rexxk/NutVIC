@@ -34,6 +34,8 @@ namespace nvic
 		std::uint64_t m_StartCycleTick{};
 		std::uint64_t m_WaitCycles{};
 
+		std::uint64_t m_Ticks{};
+
 		std::string m_ImageName{};
 
 		TAPFile m_Image;

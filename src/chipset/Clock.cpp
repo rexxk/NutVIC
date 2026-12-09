@@ -176,16 +176,16 @@ namespace nvic
 						m_VIC2.Execute(VICPhase::Phase2);
 					}
 
+					if (!m_Signals.Datassette_SENSE && m_Signals.Datassette_PLAY && !m_Signals.Datassette_MOTOR)
+					{
+						m_Datassette.Read(m_CPUClockTicks);
+					}
+
 					m_CIA1.Update();
 					m_CIA2.Update();
 
 					m_Keyboard.Update();
 					m_Joystick.Update();
-
-					if (!m_Signals.Datassette_SENSE && m_Signals.Datassette_PLAY && !m_Signals.Datassette_MOTOR)
-					{
-						m_Datassette.Read(m_CPUClockTicks);
-					}
 
 					m_CPUClockTicks++;
 					TicksPerSecond++;
