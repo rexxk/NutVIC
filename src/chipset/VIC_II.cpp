@@ -155,7 +155,7 @@ namespace nvic
 				m_Signals.Control &= ~Signal_BusAvailable;
 			}
 		}
-		else if (m_CycleCounter == 13)
+		else if (m_CycleCounter == 12)
 		{
 			m_VideoCounter = m_VideoCounterBase;
 			m_VideoMemoryLineIndex = 0;
@@ -179,7 +179,7 @@ namespace nvic
 			// Extended
 			m_ScreenMode |= (vicControlRegister1 & 0x40) ? 0x04 : 0;
 		}
-		else if (m_CycleCounter == 14)
+		else if (m_CycleCounter == 15)
 		{
 			if (phase == VICPhase::Phase2)
 			{
