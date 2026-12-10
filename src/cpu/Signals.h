@@ -23,6 +23,7 @@ namespace nvic
 
 	struct Signals
 	{
+		std::uint8_t DebugCounter{};
 		std::uint16_t Control{};
 		std::uint16_t ControlUI{};
 

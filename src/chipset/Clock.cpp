@@ -172,11 +172,21 @@ namespace nvic
 					{
 						m_CPU.Update();
 						m_CPU.Execute();
+
+						if (writeCounter != 0)
+						{
+							m_Signals.DebugCounter = writeCounter;
+						}
+
+						writeCounter = 0;
+
 					}
 					else
 					{
 						m_VIC2.Update();
 						m_VIC2.Execute(VICPhase::Phase2);
+
+						writeCounter++;
 					}
 
 					if (!m_Signals.Datassette_SENSE && m_Signals.Datassette_PLAY && !m_Signals.Datassette_MOTOR)

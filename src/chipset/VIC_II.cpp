@@ -215,15 +215,15 @@ namespace nvic
 		{
 			if (phase == VICPhase::Phase2)
 			{
-				m_Signals.Control |= Signal_BusAvailable | Signal_AddressEnableControl;
-				m_BadLine = false;
+				__debugbreak();
 			}
 		}
-		else if (m_CycleCounter == 60)
+		else if (m_CycleCounter == 54)
 		{
 			if (phase == VICPhase::Phase2)
 			{
-				__debugbreak();
+				m_Signals.Control |= Signal_BusAvailable | Signal_AddressEnableControl;
+				m_BadLine = false;
 			}
 		}
 		else if (m_CycleCounter == 58)
@@ -437,8 +437,8 @@ namespace nvic
 
 		m_PendingInterrupt = vicInterruptRegister & 0x80;
 
-		if (!m_BadLine)
-			m_Signals.Control |= Signal_AddressEnableControl;
+		if (!m_BadLine || (m_BadLine && (m_CycleCounter < 15)))
+			m_Signals.Control |= Signal_AddressEnableControl | Signal_BusAvailable;
 	}
 
 	auto VIC_II::Update() -> void
