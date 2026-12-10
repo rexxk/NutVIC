@@ -36,7 +36,7 @@ namespace nvic
 		{
 			if (ImGui::Button("Insert"))
 			{
-//				m_Datassette.OpenTapeImage("data/tapes/California_Games_Side_1.tap");
+				m_Datassette.OpenTapeImage("data/tapes/California_Games_Side_1.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/California_Games_Side_2.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Impossible_Mission.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Infiltrator.tap");
@@ -53,7 +53,7 @@ namespace nvic
 //				m_Datassette.OpenTapeImage("data/tapes/Skate_or_Die.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Summer_Games_Side_1.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Summer_Games_Side_2.tap");
-				m_Datassette.OpenTapeImage("data/tapes/Summer_Games_II_Side_1.tap");
+//				m_Datassette.OpenTapeImage("data/tapes/Summer_Games_II_Side_1.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Summer_Games_II_Side_2.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Winter_Games.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Wizball.tap");
