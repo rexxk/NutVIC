@@ -165,30 +165,13 @@ namespace nvic
 					m_Signals.Control |= Signal_ClockPhase1;
 
 					// Execute CPU in phase2, or finalize if VIC takes control
-//					if ((m_Signals.Control & Signal_BusAvailable) || (!(m_Signals.Control & Signal_BusAvailable) && (m_Signals.CPU_IsWriting && !(m_Signals.Control & Signal_AddressEnableControl))))
-
-					// To let VIC run in phase 2, the following should be cleared
-					// BusAvailable = false, IsWriting = false
-
 					bool busAvailable = m_Signals.Control & Signal_BusAvailable;
+					bool addressEnable = m_Signals.Control & Signal_AddressEnableControl;
 
-					if (busAvailable && (m_Signals.Control & Signal_AddressEnableControl))
+					if ((busAvailable && addressEnable) || (!(addressEnable) && m_Signals.CPU_IsWriting))
 					{
 						m_CPU.Update();
 						m_CPU.Execute();
-						writeCounter = 0;
-					}
-					else if (!(m_Signals.Control & Signal_AddressEnableControl) && m_Signals.CPU_IsWriting)
-					{
-						m_Signals.Control |= Signal_BusAvailable;
-						m_CPU.Update();
-						m_CPU.Execute();
-						m_Signals.Control &= ~Signal_BusAvailable;
-
-						writeCounter++;
-
-						if (writeCounter > 3)
-							__debugbreak();
 					}
 					else
 					{

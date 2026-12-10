@@ -59,11 +59,6 @@ namespace nvic
 		: m_Memory(memory), m_Signals(signals), m_Registers(registers)
 	{
 		// Set default values
-//		m_IOMemory.Data[VIC_ControlRegister1] = 0x9B;
-//		m_IOMemory.Data[VIC_ControlRegister2] = 0x08;
-//		m_IOMemory.Data[VIC_MemoryPointers] = 0x14;
-//		m_IOMemory.Data[VIC_InterruptRegister] = 0x0F;
-
 		auto ioMemory = m_Memory.GetChunks().at(0xD)[2];
 		ioMemory->Data[VIC_ControlRegister1] = 0x9B;
 		ioMemory->Data[VIC_ControlRegister2] = 0x08;
@@ -81,6 +76,8 @@ namespace nvic
 //		std::memset(m_Pixels.data(), 0, 320 * 200 * 4);
 //		std::memset(m_Pixels.data(), 0, 418 * 251);
 		std::memset(m_Pixels.data(), 0, 403 * 312);
+
+		m_Signals.Control |= Signal_BusAvailable | Signal_AddressEnableControl;
 	}
 
 	auto VIC_II::Execute(VICPhase phase) -> void
@@ -98,6 +95,7 @@ namespace nvic
 		auto& vicMemoryPointers = ioMemory->Data[VIC_MemoryPointers];
 		auto& vicControlRegister2 = ioMemory->Data[VIC_ControlRegister2];
 
+		// Acknowledge IRQ
 		if (m_Signals.VIC_WriteD019)
 		{
 			if (ioMemory->Data[VIC_InterruptRegister] & 0x80)
@@ -131,34 +129,31 @@ namespace nvic
 		// Do cycle specific work
 		if (m_CycleCounter == 0)
 		{
-			if (phase == VICPhase::Phase1)
+			// Reset VCBase if rasterline = 0
+			if (m_RasterLine == 0)
 			{
-				// Reset VCBase if rasterline = 0
-				if (m_RasterLine == 0)
-				{
-					m_VideoCounterBase = 0;
-				}
-				
-				// Is it a visible line?
-				if (m_RasterLine >= UpperVisibleRasterLinePAL && m_RasterLine <= LowerVisibleRasterLinePAL)
-					m_VisibleRasterLine = true;
-				else
-					m_VisibleRasterLine = false;
+				m_VideoCounterBase = 0;
+			}
 
-				// Update raster line register
-				ioMemory->Data[VIC_RasterCounter] = static_cast<std::uint8_t>(m_RasterLine & 0xFF);
+			// Is it a visible line?
+			if (m_RasterLine >= UpperVisibleRasterLinePAL && m_RasterLine <= LowerVisibleRasterLinePAL)
+				m_VisibleRasterLine = true;
+			else
+				m_VisibleRasterLine = false;
 
-				if (m_RasterLine & 0x100)
-					ioMemory->Data[VIC_ControlRegister1] |= (1 << 7);
-				else
-					ioMemory->Data[VIC_ControlRegister1] &= ~(1 << 7);
+			// Update raster line register
+			ioMemory->Data[VIC_RasterCounter] = static_cast<std::uint8_t>(m_RasterLine & 0xFF);
 
-				// Trigger raster line interrupt if possible
-				if (((m_RasterLine + m_RasterInterruptOffset) == m_RasterInterruptLine) && (vicInterruptEnabled & 0x01) && !(m_Signals.VIC_InterruptLineTriggered))
-				{
-					vicInterruptRegister |= 0x81;
-					m_Signals.VIC_InterruptLineTriggered = true;
-				}
+			if (m_RasterLine & 0x100)
+				ioMemory->Data[VIC_ControlRegister1] |= (1 << 7);
+			else
+				ioMemory->Data[VIC_ControlRegister1] &= ~(1 << 7);
+
+			// Trigger raster line interrupt if possible
+			if (((m_RasterLine + m_RasterInterruptOffset) == m_RasterInterruptLine) && (vicInterruptEnabled & 0x01) && !(m_Signals.VIC_InterruptLineTriggered))
+			{
+				vicInterruptRegister |= 0x81;
+				m_Signals.VIC_InterruptLineTriggered = true;
 			}
 		}
 		else if (m_CycleCounter == 11)
@@ -183,7 +178,6 @@ namespace nvic
 				if (m_BadLine && m_ScreenEnable)
 					m_RowCounter = 0;
 			}
-
 
 			m_BorderColorIndex = ioMemory->Data[VIC_BorderColor] & 0x0F;
 			m_BackgroundColorIndex1 = ioMemory->Data[VIC_BackgroundColor0] & 0x0F;
@@ -219,7 +213,18 @@ namespace nvic
 		}
 		else if (m_CycleCounter == 55)
 		{
-			m_Signals.Control |= Signal_BusAvailable;
+			if (phase == VICPhase::Phase2)
+			{
+				m_Signals.Control |= Signal_BusAvailable | Signal_AddressEnableControl;
+				m_BadLine = false;
+			}
+		}
+		else if (m_CycleCounter == 60)
+		{
+			if (phase == VICPhase::Phase2)
+			{
+				__debugbreak();
+			}
 		}
 		else if (m_CycleCounter == 58)
 		{
@@ -237,14 +242,11 @@ namespace nvic
 		}
 		else if (m_CycleCounter == 62)
 		{
-			if (phase == VICPhase::Phase1)
-			{
-				if (m_RasterLine++ == 312)
-					m_RasterLine = 0;
+			if (m_RasterLine++ == 312)
+				m_RasterLine = 0;
 
-				if (m_BadLine)
-					m_BadLine = false;
-			}
+			if (m_BadLine)
+				m_BadLine = false;
 
 			m_Signals.VIC_InterruptLineTriggered = false;
 		}
