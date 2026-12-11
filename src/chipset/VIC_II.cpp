@@ -22,6 +22,9 @@ constexpr std::uint16_t LowerVisibleRasterLinePAL = 300;
 constexpr std::uint16_t UpperDisplayRasterLinePAL = 51;
 constexpr std::uint16_t LowerDisplayRasterLinePAL = 250;
 
+// RSEL start/stop lines
+std::array<std::uint16_t, 2> UpperDisplayLine{ 0x37, 0x33 };
+std::array<std::uint16_t, 2> LowerDisplayLine{ 0xF6, 0xFA };
 
 
 namespace nvic
@@ -94,6 +97,9 @@ namespace nvic
 		auto& vicInterruptEnabled = ioMemory->Data[VIC_InterruptEnabled];
 		auto& vicMemoryPointers = ioMemory->Data[VIC_MemoryPointers];
 		auto& vicControlRegister2 = ioMemory->Data[VIC_ControlRegister2];
+
+		std::uint8_t RSEL = (vicControlRegister1 & 0x08) ? 1 : 0;
+		std::uint8_t CSEL = (vicControlRegister2 & 0x08) ? 1 : 0;
 
 		// Acknowledge IRQ
 		if (m_Signals.VIC_WriteD019)
@@ -266,7 +272,7 @@ namespace nvic
 			{
 				if (phase == VICPhase::Phase1)
 				{
-					if ((m_RasterLine >= UpperDisplayRasterLinePAL) && (m_RasterLine <= LowerDisplayRasterLinePAL) && m_ScreenEnable) // && m_VisibleRasterLine)
+					if ((m_RasterLine >= UpperDisplayLine[RSEL]) && (m_RasterLine <= LowerDisplayLine[RSEL]) && m_ScreenEnable) // && m_VisibleRasterLine)
 					{
 						// Main display area
 						switch (m_ScreenMode)
