@@ -17,7 +17,7 @@ constexpr std::uint16_t LowerVisibleRasterLineNTSC = 263;
 constexpr std::uint16_t UpperDisplayRasterLineNTSC = 51;
 constexpr std::uint16_t LowerDisplayRasterLineNTSC = 250;
 
-constexpr std::uint16_t UpperVisibleRasterLinePAL = 0;
+constexpr std::uint16_t UpperVisibleRasterLinePAL = 15;
 constexpr std::uint16_t LowerVisibleRasterLinePAL = 300;
 constexpr std::uint16_t UpperDisplayRasterLinePAL = 51;
 constexpr std::uint16_t LowerDisplayRasterLinePAL = 250;
@@ -218,7 +218,7 @@ namespace nvic
 				__debugbreak();
 			}
 		}
-		else if (m_CycleCounter == 54)
+		else if (m_CycleCounter == 53)
 		{
 			if (phase == VICPhase::Phase2)
 			{
@@ -288,7 +288,7 @@ namespace nvic
 								for (std::uint8_t i = 0; i < 8; i++)
 								{
 									auto pixel = gData & (1 << (7 - i));
-									m_Pixels[((m_CycleCounter - 11) * 8) + i + m_RasterLine * 403] = pixel ? ColorPalette[color] : ColorPalette[m_BackgroundColorIndex1];
+									m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixel ? ColorPalette[color] : ColorPalette[m_BackgroundColorIndex1];
 								}
 
 								break;
@@ -319,7 +319,7 @@ namespace nvic
 										if (pixelValue == 2) color = m_BackgroundColorIndex3;
 										if (pixelValue == 3) color = (m_CData[m_VideoMemoryLineIndex] >> 8) & 0x7;
 
-										auto location = (m_CycleCounter - 11) * 8 + m_RasterLine * 403 + i * 2;
+										auto location = (m_CycleCounter - 11) * 8 + (m_RasterLine - UpperVisibleRasterLinePAL) * 403 + i * 2;
 										m_Pixels[location] = ColorPalette[color];
 										m_Pixels[location + 1] = ColorPalette[color];
 									}
@@ -329,7 +329,7 @@ namespace nvic
 									for (auto i = 0; i < 8; i++)
 									{
 										auto pixelValue = gData & (1 << (7 - i));
-										m_Pixels[((m_CycleCounter - 11) * 8) + i + m_RasterLine * 403] = pixelValue ? ColorPalette[(m_CData[m_VideoMemoryLineIndex] >> 8) & 0x7] : ColorPalette[m_BackgroundColorIndex1];
+										m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[(m_CData[m_VideoMemoryLineIndex] >> 8) & 0x7] : ColorPalette[m_BackgroundColorIndex1];
 									}
 								}
 
@@ -385,7 +385,7 @@ namespace nvic
 									if (colorSelect == 2) color = color10;
 									if (colorSelect == 3) color = color11;
 
-									auto location = ((m_CycleCounter - 11) * 8) + (i * 2) + m_RasterLine * 403;
+									auto location = ((m_CycleCounter - 11) * 8) + (i * 2) + (m_RasterLine - UpperVisibleRasterLinePAL) * 403;
 									m_Pixels[location] = ColorPalette[color];
 									m_Pixels[location + 1] = ColorPalette[color];
 								}
