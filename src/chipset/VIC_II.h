@@ -142,9 +142,6 @@ namespace nvic
 		int m_RasterAdjust{};
 		int m_RasterInterruptOffset{ };
 
-		std::uint8_t m_YScroll{};
-		int m_ScrollAdjust{};
-
 		friend class VICPanel;
 	};
 

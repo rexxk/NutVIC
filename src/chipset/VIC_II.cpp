@@ -95,8 +95,6 @@ namespace nvic
 		auto& vicMemoryPointers = ioMemory->Data[VIC_MemoryPointers];
 		auto& vicControlRegister2 = ioMemory->Data[VIC_ControlRegister2];
 
-		m_YScroll = vicControlRegister1 & 0x7;
-
 		// Acknowledge IRQ
 		if (m_Signals.VIC_WriteD019)
 		{
@@ -163,7 +161,7 @@ namespace nvic
 			if (phase == VICPhase::Phase1)
 			{
 				// Detect bad line
-				if ((m_RasterLine >= 0x30) && (m_RasterLine <= 0xF7) && ((m_RasterLine & 0x7) == (vicControlRegister1 & 0x7)) && m_ScreenEnable)
+				if ((m_RasterLine >= 0x30) && (m_RasterLine <= 0xF8) && ((m_RasterLine & 0x7) == (vicControlRegister1 & 0x7)) && m_ScreenEnable)
 				{
 					m_BadLine = true;
 					m_Signals.Control &= ~Signal_BusAvailable;
@@ -268,7 +266,7 @@ namespace nvic
 			{
 				if (phase == VICPhase::Phase1)
 				{
-					if ((m_RasterLine >= UpperDisplayRasterLinePAL) && (m_RasterLine <= LowerDisplayRasterLinePAL) && m_ScreenEnable && m_VisibleRasterLine)
+					if ((m_RasterLine >= UpperDisplayRasterLinePAL) && (m_RasterLine <= LowerDisplayRasterLinePAL) && m_ScreenEnable) // && m_VisibleRasterLine)
 					{
 						// Main display area
 						switch (m_ScreenMode)
