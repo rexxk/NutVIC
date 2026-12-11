@@ -28,6 +28,8 @@ namespace nvic
 		ImGui::Text("Raster interrupt: %04x", m_VIC.m_RasterInterruptLine);
 
 		ImGui::Text("Bad line cycles: %d", m_VIC.m_Signals.DebugCounter);
+		ImGui::Text("YScroll: %d", m_VIC.m_YScroll);
+		ImGui::SliderInt("Scroll adjust", &m_VIC.m_ScrollAdjust, -7, 7);
 
 		ImGui::End();
 	}

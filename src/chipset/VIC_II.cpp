@@ -95,6 +95,8 @@ namespace nvic
 		auto& vicMemoryPointers = ioMemory->Data[VIC_MemoryPointers];
 		auto& vicControlRegister2 = ioMemory->Data[VIC_ControlRegister2];
 
+		m_YScroll = vicControlRegister1 & 0x7;
+
 		// Acknowledge IRQ
 		if (m_Signals.VIC_WriteD019)
 		{
@@ -408,6 +410,12 @@ namespace nvic
 					{
 						for (auto i = 0; i < 8; i++)
 							m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[m_BorderColorIndex];
+
+						if (m_BadLine)
+						{
+							m_VideoCounter++;
+							m_VideoMemoryLineIndex++;
+						}
 					}
 				}
 				else if ((phase == VICPhase::Phase2) && (m_CycleCounter < 54))
