@@ -27,9 +27,7 @@ namespace nvic
 
 		if (m_Memory.Data[0xC02] == 0xFF)
 		{
-
-			auto rowSelect = m_Memory.Data[0xC00];
-
+			auto rowSelect = ~m_Memory.Data[0xC00];
 
 			std::uint8_t col1 = 0xFF;
 			std::uint8_t col2 = 0xFF;
@@ -52,7 +50,6 @@ namespace nvic
 			if (!keys[GLFW_KEY_3]) col2 &= ~0x01;
 			if (!keys[GLFW_KEY_W]) col2 &= ~0x02;
 			if (!keys[GLFW_KEY_A]) col2 &= ~0x04;
-	//		col2 &= ~0x04;
 			if (!keys[GLFW_KEY_4]) col2 &= ~0x08;
 			if (!keys[GLFW_KEY_Z]) col2 &= ~0x10;
 			if (!keys[GLFW_KEY_S]) col2 &= ~0x20;
@@ -113,89 +110,72 @@ namespace nvic
 			if (!keys[GLFW_KEY_Q]) col8 &= ~0x40;
 			if (!keys[GLFW_KEY_ESCAPE]) col8 &= ~0x80;
 
-			if (m_Memory.Data[0xC02] == 0xFF)
-			{
-				switch (rowSelect)
-				{
-					case 0x00:
-					{
-						col = col1 & col2 & col3 & col4 & col5 & col6 & col7 & col8;
-						break;
-					}
+			if (rowSelect & 0x01) col &= col1;
+			if (rowSelect & 0x02) col &= col2;
+			if (rowSelect & 0x04) col &= col3;
+			if (rowSelect & 0x08) col &= col4;
+			if (rowSelect & 0x10) col &= col5;
+			if (rowSelect & 0x20) col &= col6;
+			if (rowSelect & 0x40) col &= col7;
+			if (rowSelect & 0x80) col &= col8;
 
-					case 0xFE:
-					{
-						col = col1;
-						break;
-					}
-					case 0xFD:
-					{
-						col = col2;
-						break;
-					}
-					case 0xFB:
-					{
-						col = col3;
-						break;
-					}
-					case 0xF7:
-					{
-						col = col4;
-						break;
-					}
-					case 0xEF:
-					{
-						col = col5;
-						break;
-					}
-					case 0xDF:
-					{
-						col = col6;
-						break;
-					}
-					case 0xBF:
-					{
-						col = col7;
-						break;
-					}
-					case 0x7F:
-					{
-						col = col8;
-						break;
-					}
-
-//					case 0xFF:
-//					{
-//						col = 0xFF;
-////						m_Signals.CIA_WriteDC00 = false;
-//						break;
-//					}
+//			switch (rowSelect)
+//			{
+//				case 0x00:
+//				{
+//					col = col1 & col2 & col3 & col4 & col5 & col6 & col7 & col8;
+//					break;
+//				}
 //
-//					case 0xBD:
-//					{
-//						col = col2 & col7;
-//						break;
-//					}
+//				case 0xFE:
+//				{
+//					col = col1;
+//					break;
+//				}
+//				case 0xFD:
+//				{
+//					col = col2;
+//					break;
+//				}
+//				case 0xFB:
+//				{
+//					col = col3;
+//					break;
+//				}
+//				case 0xF7:
+//				{
+//					col = col4;
+//					break;
+//				}
+//				case 0xEF:
+//				{
+//					col = col5;
+//					break;
+//				}
+//				case 0xDF:
+//				{
+//					col = col6;
+//					break;
+//				}
+//				case 0xBF:
+//				{
+//					col = col7;
+//					break;
+//				}
+//				case 0x7F:
+//				{
+//					col = col8;
+//					break;
+//				}
+//
+//				default:
+//				{
+//					break;
+//				}
+//			}
 
-					default:
-					{
-//						std::println("Invalid row: {}", rowSelect);
-//						col = 0x01;
-						break;
-					}
-				}
-			}
-
-//			m_Signals.CIA_WriteDC00 = false;
-		}
-
-//		if (col == 0x01)
-//		{
-//		}
-//		else
-//		{
 			m_Memory.Data[0xC01] = col;
-//		}
+		}
 	}
 
 }

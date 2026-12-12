@@ -9,19 +9,29 @@
 namespace nvic
 {
 
+	enum class JoystickPort
+	{
+		Port1,
+		Port2,
+	};
 
 	class Joystick
 	{
 	public:
-		Joystick(MemoryChunk& ioMemory, Signals& signals, std::uint8_t port);
+		Joystick(MemoryChunk& ioMemory, Signals& signals, JoystickPort port);
 
+		auto SetPort(JoystickPort port) -> void { m_Port = port; }
 		auto Update() -> void;
+
+		auto SwapPort() -> void;
+
+		auto Port() -> std::uint8_t;
 
 	private:
 		MemoryChunk& m_IOMemory;
 		Signals& m_Signals;
 
-		std::uint8_t m_Port{};
+		JoystickPort m_Port{};
 	};
 
 

@@ -116,7 +116,7 @@ auto main() -> std::uint32_t
 //	nvic::VIC_II vic2{ ioData, chargenROM[0], ram, signals, cpu.GetRegisters() };
 	nvic::VIC_II vic2{ memory, signals, cpu.GetRegisters() };
 	nvic::Keyboard keyboard{ ioData, signals };
-	nvic::Joystick joystick{ ioData, signals, 1 };
+	nvic::Joystick joystick{ ioData, signals, nvic::JoystickPort::Port2 };
 
 	nvic::Datassette tape{ signals };
 
@@ -244,7 +244,18 @@ auto main() -> std::uint32_t
 
 			ImGui::End();
 		}
-		
+
+		{
+			ImGui::Begin("Joystick");
+
+			if (ImGui::Button("Swap port"))
+				joystick.SwapPort();
+
+			ImGui::Text("Port: %d", joystick.Port());
+
+			ImGui::End();
+		}
+
 		cpuPanel.Draw();
 		memoryPanel.Draw();
 		tapePanel.Draw();
