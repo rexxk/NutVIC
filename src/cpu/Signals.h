@@ -57,6 +57,8 @@ namespace nvic
 //		bool CIA_WriteDC00{ false };
 		bool CIA_WriteDC05{ false };
 		bool CIA_WriteDC07{ false };
+		bool CIA_WriteDD05{ false };
+		bool CIA_WriteDD07{ false };
 
 		bool VIC_WriteD019{ false };
 		bool VIC_RasterInterruptTrigger{ false };

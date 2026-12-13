@@ -450,7 +450,7 @@ namespace nvic
 		m_PendingInterrupt = vicInterruptRegister & 0x80;
 
 		if (!m_BadLine || (m_BadLine && m_Signals.CPU_IsWriting))//(m_CycleCounter < 14)))
-			m_Signals.Control |= Signal_AddressEnableControl | Signal_BusAvailable;
+			m_Signals.Control |= Signal_AddressEnableControl; // | Signal_BusAvailable;
 	}
 
 	auto VIC_II::Update() -> void

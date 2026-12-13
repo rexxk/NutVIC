@@ -27,7 +27,7 @@ namespace nvic
 
 		if (m_Memory.Data[0xC02] == 0xFF)
 		{
-			auto rowSelect = ~m_Memory.Data[0xC00];
+			std::uint8_t rowSelect = ~m_Memory.Data[0xC00];
 
 			std::uint8_t col1 = 0xFF;
 			std::uint8_t col2 = 0xFF;
@@ -118,6 +118,9 @@ namespace nvic
 			if (rowSelect & 0x20) col &= col6;
 			if (rowSelect & 0x40) col &= col7;
 			if (rowSelect & 0x80) col &= col8;
+
+//			if (col8 != 0xFF)
+//				__debugbreak();
 
 //			switch (rowSelect)
 //			{

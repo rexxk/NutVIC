@@ -49,6 +49,7 @@ namespace nvic
 						signals.AddressBus = (registers.BaseAddress + 1) & 0xFF;
 						memory.Read();
 						registers.InternalRegister += signals.DataBus << 8;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -79,6 +80,7 @@ namespace nvic
 						signals.AddressBus = registers.PC++;
 						memory.Read();
 						registers.BaseAddressLow = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -109,6 +111,7 @@ namespace nvic
 						signals.AddressBus = registers.PC++;
 						memory.Read();
 						registers.BaseAddressLow = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -139,6 +142,7 @@ namespace nvic
 						signals.AddressBus = registers.PC++;
 						memory.Read();
 						registers.BaseAddressLow = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -176,6 +180,7 @@ namespace nvic
 						signals.AddressBus = registers.PC++;
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -213,6 +218,7 @@ namespace nvic
 						signals.AddressBus = registers.PC++;
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -250,6 +256,7 @@ namespace nvic
 						signals.AddressBus = registers.PC++;
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -314,6 +321,8 @@ namespace nvic
 						if (registers.InternalRegister & 0x100)
 							registers.BaseAddressHigh++;
 
+						signals.CPU_IsWriting = true;
+
 						return true;
 					}
 
@@ -351,6 +360,7 @@ namespace nvic
 						registers.BaseAddressLow += registers.X;
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -389,6 +399,7 @@ namespace nvic
 						registers.BaseAddressLow += registers.X;
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -427,6 +438,7 @@ namespace nvic
 						registers.BaseAddressLow += registers.Y;
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -480,6 +492,8 @@ namespace nvic
 						if (registers.InternalRegister & 0x100)
 							registers.BaseAddressHigh++;
 
+						signals.CPU_IsWriting = true;
+
 						return true;
 					}
 
@@ -531,6 +545,8 @@ namespace nvic
 
 						if (registers.InternalRegister & 0x100)
 							registers.BaseAddressHigh++;
+
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}

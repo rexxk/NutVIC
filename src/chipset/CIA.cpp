@@ -42,6 +42,7 @@ namespace nvic
 			if (m_Signals.CIA_WriteDC05 && !(m_Memory.Data[0xC00 + CIA_ControlTimerA] & 0x01))
 			{
 				m_TimerA_Value = m_TimerA_Latch;
+				m_Signals.CIA_WriteDC05 = false;
 			}
 
 			m_TimerB_Low = m_Registers.CIA1_TimerB_LowByte_Latch;
@@ -50,10 +51,8 @@ namespace nvic
 			if (m_Signals.CIA_WriteDC07 && !(m_Memory.Data[0xC00 + CIA_ControlTimerB] & 0x01))
 			{
 				m_TimerB_Value = m_TimerB_Latch;
+				m_Signals.CIA_WriteDC07 = false;
 			}
-
-			m_Signals.CIA_WriteDC05 = false;
-			m_Signals.CIA_WriteDC07 = false;
 
 			if (m_Signals.CIA_ReadDC0D)
 			{
@@ -66,8 +65,20 @@ namespace nvic
 			m_TimerA_Low = m_Registers.CIA2_TimerA_LowByte_Latch;
 			m_TimerA_High = m_Registers.CIA2_TimerA_HighByte_Latch;
 
+			if (m_Signals.CIA_WriteDD05 && !(m_Memory.Data[0xD00 + CIA_ControlTimerA] & 0x01))
+			{
+				m_TimerA_Value = m_TimerA_Latch;
+				m_Signals.CIA_WriteDD05 = false;
+			}
+
 			m_TimerB_Low = m_Registers.CIA2_TimerB_LowByte_Latch;
 			m_TimerB_High = m_Registers.CIA2_TimerB_HighByte_Latch;
+
+			if (m_Signals.CIA_WriteDD07 && !(m_Memory.Data[0xD00 + CIA_ControlTimerB] & 0x01))
+			{
+				m_TimerB_Value = m_TimerB_Latch;
+				m_Signals.CIA_WriteDD07 = false;
+			}
 
 			if (m_Signals.CIA_ReadDD0D)
 			{

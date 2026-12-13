@@ -31,6 +31,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						registers.InternalRegister8 = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -129,6 +130,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						registers.InternalRegister8 = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -202,6 +204,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						registers.InternalRegister8 = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -289,6 +292,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						registers.InternalRegister8 = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -355,6 +359,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						registers.InternalRegister8 = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -459,6 +464,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						registers.InternalRegister8 = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -536,6 +542,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						registers.InternalRegister8 = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -626,6 +633,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						registers.InternalRegister8 = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -693,6 +701,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						registers.InternalRegister8 = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -785,6 +794,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						registers.InternalRegister8 = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -855,6 +865,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						registers.InternalRegister8 = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -939,6 +950,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						registers.InternalRegister8 = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -1000,6 +1012,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						registers.InternalRegister8 = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -1104,6 +1117,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						registers.InternalRegister8 = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -1180,6 +1194,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						registers.InternalRegister8 = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -1270,6 +1285,7 @@ namespace nvic
 						signals.AddressBus = registers.BaseAddress;
 						memory.Read();
 						registers.InternalRegister8 = signals.DataBus;
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}

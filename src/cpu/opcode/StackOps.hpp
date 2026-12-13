@@ -20,6 +20,7 @@ namespace nvic
 					{
 						signals.AddressBus = 0x100 + registers.StackPointer;
 						memory.Read();
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
@@ -87,6 +88,7 @@ namespace nvic
 					{
 						signals.AddressBus = registers.PC;
 						memory.Read();
+						signals.CPU_IsWriting = true;
 
 						return true;
 					}
