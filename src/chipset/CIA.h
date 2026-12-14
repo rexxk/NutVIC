@@ -38,6 +38,7 @@ namespace nvic
 		auto PendingInterrupt() const -> bool { return m_PendingInterrupt; }
 
 		auto Tick() -> void;
+		auto TODRunning() -> bool { return m_TODRunning; }
 
 	private:
 		MemoryChunk& m_Memory;
@@ -74,6 +75,7 @@ namespace nvic
 		std::uint16_t m_TimerA_Value{};
 		std::uint16_t m_TimerB_Value{};
 
+		bool m_TODRunning{ false };
 		bool m_PendingInterrupt{ false };
 	};
 

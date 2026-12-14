@@ -8,18 +8,10 @@ namespace nvic
 
 	auto ToBCD(std::uint8_t number) -> const std::uint8_t
 	{
-		std::uint8_t carry{};
+		std::uint8_t highNibble = ((number / 10) << 4) & 0xF0;
+		std::uint8_t lowNibble = (number % 10) & 0x0F;
 
-		if ((number & 0x0F) > 9)
-		{
-			number += 6;
-		}
-		if (((number & 0xF0) >> 4) > 9)
-		{
-			number += 0x60;
-		}
-
-		return number;
+		return highNibble + lowNibble;
 	}
 
 }

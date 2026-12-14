@@ -52,13 +52,19 @@ namespace nvic
 		bool PLA_BASIC{ false };
 		bool PLA_KERNAL{ false };
 
+		bool CIA_ReadDC08{ false };
 		bool CIA_ReadDC0D{ false };
+		bool CIA_ReadDD08{ false };
 		bool CIA_ReadDD0D{ false };
 //		bool CIA_WriteDC00{ false };
 		bool CIA_WriteDC05{ false };
 		bool CIA_WriteDC07{ false };
+		bool CIA_WriteDC08{ false };
+		bool CIA_WriteDC0B{ false };
 		bool CIA_WriteDD05{ false };
 		bool CIA_WriteDD07{ false };
+		bool CIA_WriteDD08{ false };
+		bool CIA_WriteDD0B{ false };
 
 		bool VIC_WriteD019{ false };
 		bool VIC_RasterInterruptTrigger{ false };

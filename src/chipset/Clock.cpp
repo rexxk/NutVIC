@@ -165,8 +165,8 @@ namespace nvic
 
 			if (todElapsed > TODTicks)
 			{
-				m_CIA1.Tick();
-				m_CIA2.Tick();
+				if (m_CIA1.TODRunning()) m_CIA1.Tick();
+				if (m_CIA2.TODRunning()) m_CIA2.Tick();
 				todStart = now;
 			}
 

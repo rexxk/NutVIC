@@ -25,6 +25,8 @@ namespace nvic
 
 		m_TimerA_Latch = 0xFFFF;
 		m_TimerB_Latch = 0xFFFF;
+
+		m_Memory.Data[0xC00 + m_ID * 0x100 + 0xB] = 0x01;
 	}
 
 
@@ -57,6 +59,13 @@ namespace nvic
 				m_Memory.Data[0xC00 + CIA_InterruptControl] = 0x00;
 				m_Signals.CIA_ReadDC0D = false;
 			}
+
+			// Time of day clock
+			{
+				if (m_Signals.CIA_ReadDC08) m_TODRunning = true;
+				if (m_Signals.CIA_WriteDC08) m_TODRunning = true;
+				if (m_Signals.CIA_WriteDC0B) m_TODRunning = false;
+			}
 		}
 		else
 		{
@@ -82,6 +91,13 @@ namespace nvic
 			{
 				m_Memory.Data[0xD00 + CIA_InterruptControl] = 0x00;
 				m_Signals.CIA_ReadDD0D = false;
+			}
+
+			// Time of day clock
+			{
+				if (m_Signals.CIA_ReadDD08) m_TODRunning = true;
+				if (m_Signals.CIA_WriteDD08) m_TODRunning = true;
+				if (m_Signals.CIA_WriteDD0B) m_TODRunning = false;
 			}
 		}
 

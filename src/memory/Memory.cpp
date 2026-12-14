@@ -55,8 +55,10 @@ namespace nvic
 
 		m_Signals.DataBus = m_Chunks[chunk][m_BankSelector]->Data.at(address);
 
-		if (m_Signals.AddressBus == 0xDC0D)
-			m_Signals.CIA_ReadDC0D = true;
+		if (m_Signals.AddressBus == 0xDC08)	m_Signals.CIA_ReadDC08 = true;
+		if (m_Signals.AddressBus == 0xDC0D)	m_Signals.CIA_ReadDC0D = true;
+		if (m_Signals.AddressBus == 0xDD08) m_Signals.CIA_ReadDD08 = true;
+		if (m_Signals.AddressBus == 0xDD0D) m_Signals.CIA_ReadDD0D = true;
 	}
 
 	auto Memory::Write() -> void
@@ -89,11 +91,15 @@ namespace nvic
 			if (address == 0xC05) { m_Registers.CIA1_TimerA_HighByte_Latch = m_Signals.DataBus; m_Signals.CIA_WriteDC05 = true; return; }
 			if (address == 0xC06) { m_Registers.CIA1_TimerB_LowByte_Latch = m_Signals.DataBus; return; }
 			if (address == 0xC07) { m_Registers.CIA1_TimerB_HighByte_Latch = m_Signals.DataBus; m_Signals.CIA_WriteDC07 = true; return; }
+			if (address == 0xC08) { m_Signals.CIA_WriteDC08 = true; }
+			if (address == 0xC0B) { m_Signals.CIA_WriteDC0B = true; }
 
 			if (address == 0xD04) { m_Registers.CIA2_TimerA_LowByte_Latch = m_Signals.DataBus; return; }
 			if (address == 0xD05) { m_Registers.CIA2_TimerA_HighByte_Latch = m_Signals.DataBus; m_Signals.CIA_WriteDD05 = true; return; }
 			if (address == 0xD06) { m_Registers.CIA2_TimerB_LowByte_Latch = m_Signals.DataBus; return; }
 			if (address == 0xD07) { m_Registers.CIA2_TimerB_HighByte_Latch = m_Signals.DataBus; m_Signals.CIA_WriteDD07 = true; return; }
+			if (address == 0xD08) { m_Signals.CIA_WriteDD08 = true; }
+			if (address == 0xD0B) { m_Signals.CIA_WriteDD0B = true; }
 
 			if (address == 0xC0D)
 			{

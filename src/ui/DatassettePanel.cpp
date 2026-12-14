@@ -41,7 +41,7 @@ namespace nvic
 //				m_Datassette.OpenTapeImage("data/tapes/Impossible_Mission.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Infiltrator.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Kikstart_2.tap");
-//				m_Datassette.OpenTapeImage("data/tapes/Krakout.tap");
+				m_Datassette.OpenTapeImage("data/tapes/Krakout.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Last_Ninja,_The_Cassette_A.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Last_Ninja,_The_Cassette_B.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Last_Ninja_2.tap");
@@ -56,7 +56,7 @@ namespace nvic
 //				m_Datassette.OpenTapeImage("data/tapes/Summer_Games_II_Side_1.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Summer_Games_II_Side_2.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Winter_Games.tap");
-				m_Datassette.OpenTapeImage("data/tapes/Wizball.tap");
+//				m_Datassette.OpenTapeImage("data/tapes/Wizball.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/World_Games_Side_1.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/World_Games_Side_2.tap");
 
