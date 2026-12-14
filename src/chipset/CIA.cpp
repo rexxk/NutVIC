@@ -136,9 +136,15 @@ namespace nvic
 				{
 					m_TimerA_Value = m_TimerA_Latch;
 
-					if (m_Registers.CIA1_InterruptMask & 0x01)
+					interruptControl |= 0x01;
+
+					if ((m_ID == 0) && (m_Registers.CIA1_InterruptMask & 0x01))
 					{
-						interruptControl |= 0x81;
+						interruptControl |= 0x80;
+					}
+					else if ((m_ID == 1) && (m_Registers.CIA2_InterruptMask & 0x01))
+					{
+						interruptControl |= 0x80;
 					}
 
 					if (timerAControlFlag & 0x08)
@@ -171,9 +177,15 @@ namespace nvic
 				{
 					m_TimerB_Value = m_TimerB_Latch;
 
-					if (m_Registers.CIA1_InterruptMask & 0x02)
+					interruptControl |= 0x02;
+
+					if ((m_ID == 0) && (m_Registers.CIA1_InterruptMask & 0x02))
 					{
-						interruptControl |= 0x82;
+						interruptControl |= 0x80;
+					}
+					else if ((m_ID == 1) && (m_Registers.CIA2_InterruptMask & 0x02))
+					{
+						interruptControl |= 0x80;
 					}
 
 					if (timerBControlFlag & 0x08)
@@ -184,7 +196,8 @@ namespace nvic
 			}
 		}
 
-		m_PendingInterrupt = (m_Memory.Data[0xC00 + CIA_InterruptControl] & 0x80) | (m_Memory.Data[0xD00 + CIA_InterruptControl] & 0x80);
+		if (m_ID == 0) m_PendingInterrupt = (m_Memory.Data[0xC00 + CIA_InterruptControl] & 0x80);
+		else if (m_ID == 1) m_PendingNMI = (m_Memory.Data[0xD00 + CIA_InterruptControl] & 0x80);
 	}
 
 

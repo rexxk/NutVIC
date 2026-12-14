@@ -294,12 +294,21 @@ namespace nvic
 
 	auto CPU::FetchOperand(bool resetVector) -> void
 	{
+		// Check for NMI
+		if (m_Signals.NMIRequest)
+		{
+			m_Signals.AddressBus = 0xFFFA;
+
+
+			return;
+		}
+
 		// Check for interrupts
 		if (!m_Signals.DisableInterrupts && m_Signals.InterruptRequest && !(m_Registers.Flags & Flag_Interrupt))
 		{
 			m_Signals.DataBus = 0xFF;
 			m_Registers.ActiveOperand = 0xFF;
-			m_Signals.Control |= Signal_BusAvailable;
+//			m_Signals.Control |= Signal_BusAvailable;
 
 			return;
 		}
@@ -310,7 +319,7 @@ namespace nvic
 			m_Signals.AddressBus = ResetVector;
 			m_Signals.DataBus = 0x4C;
 			m_Registers.ActiveOperand = 0x4C;	// JMP
-			m_Signals.Control |= Signal_BusAvailable;
+//			m_Signals.Control |= Signal_BusAvailable;
 
 			return;
 		}

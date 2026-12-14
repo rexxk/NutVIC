@@ -36,12 +36,12 @@ namespace nvic
 		{
 			if (ImGui::Button("Insert"))
 			{
-//				m_Datassette.OpenTapeImage("data/tapes/California_Games_Side_1.tap");
+				m_Datassette.OpenTapeImage("data/tapes/California_Games_Side_1.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/California_Games_Side_2.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Impossible_Mission.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Infiltrator.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Kikstart_2.tap");
-				m_Datassette.OpenTapeImage("data/tapes/Krakout.tap");
+//				m_Datassette.OpenTapeImage("data/tapes/Krakout.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Last_Ninja,_The_Cassette_A.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Last_Ninja,_The_Cassette_B.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Last_Ninja_2.tap");

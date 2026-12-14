@@ -41,6 +41,7 @@ namespace nvic
 
 		bool DisableInterrupts{ false };
 		bool InterruptRequest{ false };
+		bool NMIRequest{ false };
 
 		bool Break{ false };
 
