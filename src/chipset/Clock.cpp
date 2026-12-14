@@ -22,6 +22,8 @@ namespace nvic
 	std::chrono::steady_clock::time_point CPU_Clock_StartTime{};
 	std::uint64_t TicksPerSecond{};
 
+	std::uint64_t TODTicks{};
+
 
 	Clock::Clock(FrequencyMode mode, Signals& signals, CPU& cpu, VIC_II& vic2, CIA& cia1, CIA& cia2, Keyboard& keyboard, Joystick& joystick, Datassette& datassette)
 		: m_FrequencyMode(mode), m_Signals(signals), m_CPU(cpu), m_VIC2(vic2), m_CIA1(cia1), m_CIA2(cia2), m_Keyboard(keyboard), m_Joystick(joystick), m_Datassette(datassette)
@@ -92,7 +94,10 @@ namespace nvic
 		std::uint64_t cpuClockStart{};
 		std::uint64_t cpuClockElapsed{};
 
-		cpuClockStart = dotClockStart = colorClockStart = __rdtsc();
+		std::uint64_t todStart{};
+		std::uint64_t todElapsed{};
+
+		cpuClockStart = dotClockStart = colorClockStart = todStart = __rdtsc();
 
 		std::uint32_t cpuClockHalfPhaseDelay = m_CPUClockDelay / 2;
 		std::uint64_t cpuHalfClockTicks{};
@@ -136,6 +141,7 @@ namespace nvic
 
 			}
 
+			TODTicks = m_HostProcessorFrequency / 60;
 
 			colorClockElapsed = now - colorClockStart;
 
@@ -154,6 +160,15 @@ namespace nvic
 			}
 
 			cpuClockElapsed = now - cpuClockStart;
+
+			todElapsed = now - todStart;
+
+			if (todElapsed > TODTicks)
+			{
+				m_CIA1.Tick();
+				m_CIA2.Tick();
+				todStart = now;
+			}
 
 //			if (cpuClockElapsed > m_CPUClockDelay)
 			if (cpuClockElapsed > cpuClockHalfPhaseDelay)

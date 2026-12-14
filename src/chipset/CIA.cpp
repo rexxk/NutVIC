@@ -1,6 +1,7 @@
 #include "chipset/CIA.h"
 #include "cpu/Signals.h"
 #include "cpu/Registers.h"
+#include "utils/NumbersTools.h"
 
 #include <chrono>
 #include <print>
@@ -10,15 +11,12 @@ namespace nvic
 {
 
 	// 50/60Hz clock taken from grid frequency via 9V connector
-	constexpr std::uint8_t TODClockNTSC = 60;
-	constexpr std::uint8_t TODClockPAL = 50;
+	constexpr std::uint8_t TODClockFrequency = 60;
 
 
 	CIA::CIA(std::uint8_t id, MemoryChunk& ioMemory, Signals& signals, Registers& registers)
 		: m_ID(id), m_Memory(ioMemory), m_Signals(signals), m_Registers(registers)
 	{
-		m_TODClock = TODClockPAL;
-
 //		if (id == 0)
 //		{
 //			m_Memory.Data[0xC02] = 0x3F;
@@ -174,5 +172,16 @@ namespace nvic
 	}
 
 
+	auto CIA::Tick() -> void
+	{
+		std::uint16_t startAddress = 0xC00 + m_ID * 0x100;
+
+		m_TODTicks++;
+
+		m_Memory.Data[startAddress + CIA_RTCTenths] = ToBCD((m_TODTicks % 60) / 6);
+		m_Memory.Data[startAddress + CIA_RTCSeconds] = ToBCD((m_TODTicks / 60) % 60);
+		m_Memory.Data[startAddress + CIA_RTCMinutes] = ToBCD((m_TODTicks / 3600) % 60);
+		m_Memory.Data[startAddress + CIA_RTCHours] = ToBCD((m_TODTicks / 216000) % 24);
+	}
 
 }

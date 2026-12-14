@@ -37,6 +37,8 @@ namespace nvic
 
 		auto PendingInterrupt() const -> bool { return m_PendingInterrupt; }
 
+		auto Tick() -> void;
+
 	private:
 		MemoryChunk& m_Memory;
 		Signals& m_Signals;
@@ -44,6 +46,8 @@ namespace nvic
 
 		std::uint8_t m_ID{};
 		std::uint8_t m_TODClock{};
+
+		std::uint64_t m_TODTicks{};
 
 		union
 		{
