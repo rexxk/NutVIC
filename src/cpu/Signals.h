@@ -47,6 +47,9 @@ namespace nvic
 
 		std::uint8_t CPU_IOPort{ 0x37 };		
 
+		bool CPU_BreakInterrupt{ false };
+		bool CPU_BreakNMI{ false };
+
 		bool WriteToIO{ false };
 
 		bool PLA_CHARROM{ false };

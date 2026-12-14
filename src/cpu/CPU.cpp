@@ -297,8 +297,11 @@ namespace nvic
 		// Check for NMI
 		if (m_Signals.NMIRequest)
 		{
-			m_Signals.AddressBus = 0xFFFA;
+			m_Signals.DataBus = 0xFF;
+			m_Registers.ActiveOperand = 0xFF;
 
+			m_Signals.CPU_BreakNMI = true;
+			m_Signals.CPU_BreakInterrupt = false;
 
 			return;
 		}
@@ -309,6 +312,8 @@ namespace nvic
 			m_Signals.DataBus = 0xFF;
 			m_Registers.ActiveOperand = 0xFF;
 //			m_Signals.Control |= Signal_BusAvailable;
+			m_Signals.CPU_BreakInterrupt = true;
+			m_Signals.CPU_BreakNMI = false;
 
 			return;
 		}

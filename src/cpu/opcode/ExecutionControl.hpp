@@ -46,7 +46,8 @@ namespace nvic
 
 					case 3:
 					{
-						registers.Flags |= Flag_Break | Flag_Unused;
+						if (!signals.CPU_BreakInterrupt && !signals.CPU_BreakNMI)
+							registers.Flags |= Flag_Break | Flag_Unused;
 
 						signals.AddressBus = 0x100 + registers.StackPointer--;
 						signals.DataBus = registers.Flags;
@@ -58,7 +59,8 @@ namespace nvic
 
 					case 4:
 					{
-						signals.AddressBus = 0xFFFE;
+						if (signals.CPU_BreakNMI) signals.AddressBus = 0xFFFA;
+						else signals.AddressBus = 0xFFFE;
 						memory.Read();
 						registers.BaseAddressLow = signals.DataBus;
 
@@ -69,7 +71,8 @@ namespace nvic
 
 					case 5:
 					{
-						signals.AddressBus = 0xFFFF;
+						if (signals.CPU_BreakNMI) signals.AddressBus = 0xFFFB;
+						else signals.AddressBus = 0xFFFF;
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
 
@@ -379,7 +382,6 @@ namespace nvic
 					{
 						signals.AddressBus = registers.PC;
 						memory.Read();
-//						registers.StackPointer--;
 						signals.CPU_IsWriting = true;
 
 						return true;
@@ -420,7 +422,8 @@ namespace nvic
 
 					case 4:
 					{
-						signals.AddressBus = 0xFFFE;
+						if (signals.CPU_BreakNMI) signals.AddressBus = 0xFFFA;
+						else signals.AddressBus = 0xFFFE;
 						memory.Read();
 						registers.BaseAddressLow = signals.DataBus;
 
@@ -429,7 +432,8 @@ namespace nvic
 
 					case 5:
 					{
-						signals.AddressBus = 0xFFFF;
+						if (signals.CPU_BreakNMI) signals.AddressBus = 0xFFFB;
+						else signals.AddressBus = 0xFFFF;
 						memory.Read();
 						registers.BaseAddressHigh = signals.DataBus;
 
@@ -443,6 +447,7 @@ namespace nvic
 				signals.Executing = false;
 				return true;
 			};
+
 
 	}
 
