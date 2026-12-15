@@ -3,6 +3,7 @@
 #include "cpu/opcode/BranchOps.hpp"
 #include "cpu/opcode/CompareOps.hpp"
 #include "cpu/opcode/ExecutionControl.hpp"
+#include "cpu/opcode/Illegal.hpp"
 #include "cpu/opcode/LoadOps.hpp"
 #include "cpu/opcode/LogicOps.hpp"
 #include "cpu/opcode/MathOps.hpp"
@@ -77,6 +78,7 @@ namespace nvic
 		m_OpCodes[0x36] = opcode::Op36_ROLzpX;
 		m_OpCodes[0x38] = opcode::Op38_SEC;
 		m_OpCodes[0x39] = opcode::Op39_ANDabsY;
+		m_OpCodes[0x3A] = opcode::Op3A_NOP;			// ILLEGAL
 		m_OpCodes[0x3D] = opcode::Op3D_ANDabsX;
 		m_OpCodes[0x3E] = opcode::Op3E_ROLabsX;
 		m_OpCodes[0x40] = opcode::Op40_RTI;
@@ -116,6 +118,7 @@ namespace nvic
 		m_OpCodes[0x7A] = opcode::OpEA_NOP;				// INVALID OP - treated as NOP
 		m_OpCodes[0x7D] = opcode::Op7D_ADCabsX;
 		m_OpCodes[0x7E] = opcode::Op7E_RORabsX;
+		m_OpCodes[0x7F] = opcode::Op7F_RRCabsX;			// ILLEGAL
 		m_OpCodes[0x81] = opcode::Op81_STAindX;
 		m_OpCodes[0x84] = opcode::Op84_STYzp;
 		m_OpCodes[0x85] = opcode::Op85_STAzp;
