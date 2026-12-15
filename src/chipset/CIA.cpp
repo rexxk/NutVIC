@@ -144,6 +144,11 @@ namespace nvic
 					}
 					else if ((m_ID == 1) && (m_Registers.CIA2_InterruptMask & 0x01))
 					{
+						if (!(interruptControl & 0x80))
+							m_PendingNMI = true;
+						else
+							m_PendingNMI = false;
+
 						interruptControl |= 0x80;
 					}
 
@@ -185,6 +190,11 @@ namespace nvic
 					}
 					else if ((m_ID == 1) && (m_Registers.CIA2_InterruptMask & 0x02))
 					{
+						if (!(interruptControl & 0x80))
+							m_PendingNMI = true;
+						else
+							m_PendingNMI = false;
+
 						interruptControl |= 0x80;
 					}
 
@@ -197,7 +207,11 @@ namespace nvic
 		}
 
 		if (m_ID == 0) m_PendingInterrupt = (m_Memory.Data[0xC00 + CIA_InterruptControl] & 0x80);
-		else if (m_ID == 1) m_PendingNMI = (m_Memory.Data[0xD00 + CIA_InterruptControl] & 0x80);
+//		else if (m_ID == 1 && !m_PendingNMI)
+//		{
+//			// CIA2 interrupts is edge triggered
+//			m_PendingNMI = (m_Memory.Data[0xD00 + CIA_InterruptControl] & 0x80);
+//		}
 	}
 
 

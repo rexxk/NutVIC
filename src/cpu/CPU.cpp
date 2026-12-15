@@ -300,6 +300,7 @@ namespace nvic
 			m_Signals.DataBus = 0xFF;
 			m_Registers.ActiveOperand = 0xFF;
 
+//			m_RunMode = RunMode::Step;
 			m_Signals.CPU_BreakNMI = true;
 			m_Signals.CPU_BreakInterrupt = false;
 
