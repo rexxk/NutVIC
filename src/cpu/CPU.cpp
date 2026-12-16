@@ -199,7 +199,6 @@ namespace nvic
 		m_OpCodes[0xF9] = opcode::OpF9_SBCabsY;
 		m_OpCodes[0xFD] = opcode::OpFD_SBCabsX;
 		m_OpCodes[0xFE] = opcode::OpFE_INCabsX;
-		m_OpCodes[0xFF] = opcode::OpFF_IRQ;
 	}
 
 	auto CPU::Reset(bool test) -> void
@@ -300,8 +299,8 @@ namespace nvic
 		// Check for NMI
 		if (m_Signals.NMIRequest)
 		{
-			m_Signals.DataBus = 0xFF;
-			m_Registers.ActiveOperand = 0xFF;
+			m_Signals.DataBus = 0x00;
+			m_Registers.ActiveOperand = 0x00;
 
 //			m_RunMode = RunMode::Step;
 			m_Signals.CPU_BreakNMI = true;
@@ -313,8 +312,8 @@ namespace nvic
 		// Check for interrupts
 		if (!m_Signals.DisableInterrupts && m_Signals.InterruptRequest && !(m_Registers.Flags & Flag_Interrupt))
 		{
-			m_Signals.DataBus = 0xFF;
-			m_Registers.ActiveOperand = 0xFF;
+			m_Signals.DataBus = 0x00;
+			m_Registers.ActiveOperand = 0x00;
 //			m_Signals.Control |= Signal_BusAvailable;
 			m_Signals.CPU_BreakInterrupt = true;
 			m_Signals.CPU_BreakNMI = false;

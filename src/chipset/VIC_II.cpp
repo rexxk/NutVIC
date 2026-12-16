@@ -272,7 +272,7 @@ namespace nvic
 			{
 				if (phase == VICPhase::Phase1)
 				{
-					if ((m_RasterLine >= UpperDisplayLine[RSEL]) && (m_RasterLine <= LowerDisplayLine[RSEL]) && m_ScreenEnable) // && m_VisibleRasterLine)
+					if ((m_RasterLine >= UpperDisplayLine[RSEL]) && (m_RasterLine <= LowerDisplayLine[RSEL]) && m_ScreenEnable) // && !((!CSEL && (m_CycleCounter == 15)) || (!CSEL && (m_CycleCounter == 54)))) // && m_VisibleRasterLine)
 					{
 						// Main display area
 						switch (m_ScreenMode)

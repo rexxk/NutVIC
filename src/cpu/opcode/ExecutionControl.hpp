@@ -17,41 +17,50 @@ namespace nvic
 				{
 					case 0:
 					{
-						signals.AddressBus = registers.PC++;
+						if (!signals.CPU_BreakInterrupt && !signals.CPU_BreakNMI) signals.AddressBus = registers.PC++;
+						else signals.AddressBus = registers.PC;
 						memory.Read();
-						signals.CPU_IsWriting = true;
 
 						return true;
 					}
 
 					case 1:
 					{
+						signals.CPU_IsWriting = true;
+
 						signals.AddressBus = 0x100 + registers.StackPointer--;
 						signals.DataBus = registers.PC >> 8;
 						memory.Write();
-						signals.CPU_IsWriting = true;
 
 						return true;
 					}
 
 					case 2:
 					{
+						signals.CPU_IsWriting = true;
+
 						signals.AddressBus = 0x100 + registers.StackPointer--;
 						signals.DataBus = registers.PC & 0xFF;
 						memory.Write();
-						signals.CPU_IsWriting = true;
 
 						return true;
 					}
 
 					case 3:
 					{
+						signals.CPU_IsWriting = true;
+						
 						if (!signals.CPU_BreakInterrupt && !signals.CPU_BreakNMI)
 							registers.Flags |= Flag_Break | Flag_Unused;
+						else
+							registers.Flags |= Flag_Unused;
 
 						signals.AddressBus = 0x100 + registers.StackPointer--;
 						signals.DataBus = registers.Flags;
 						memory.Write();
+						
+						registers.Flags |= Flag_Interrupt;
+
 						signals.CPU_IsWriting = false;
 
 						return true;
@@ -63,8 +72,6 @@ namespace nvic
 						else signals.AddressBus = 0xFFFE;
 						memory.Read();
 						registers.BaseAddressLow = signals.DataBus;
-
-						registers.Flags |= Flag_Interrupt | Flag_Unused;
 
 						return true;
 					}
@@ -95,35 +102,36 @@ namespace nvic
 					{
 						signals.AddressBus = registers.PC++;
 						memory.Read();
-						registers.InternalRegister = signals.DataBus;
+						registers.InternalRegister8 = signals.DataBus;
 
 						return true;
 					}
 					case 1:
 					{
-						signals.AddressBus = registers.PC;
+						signals.AddressBus = 0x100 + registers.StackPointer;
 						memory.Read();
-
-						std::uint8_t highAddress = registers.PC >> 8;
-						memory.Push(0x100 + registers.StackPointer--, highAddress);
 
 						return true;
 					}
 					case 2:
 					{
-						signals.AddressBus = registers.PC;
-						memory.Read();
+						signals.CPU_IsWriting = true;
 
-						std::uint8_t lowAddress = registers.PC & 0xFF;
-						memory.Push(0x100 + registers.StackPointer--, lowAddress);
+						signals.AddressBus = 0x100 + registers.StackPointer--;
+						signals.DataBus = registers.PC >> 8;
+						memory.Write();
 
 						return true;
 					}
 					case 3:
 					{
-						signals.AddressBus = registers.PC++;
-						memory.Read();
-						registers.InternalRegister += signals.DataBus << 8;
+						signals.CPU_IsWriting = true;
+
+						signals.AddressBus = 0x100 + registers.StackPointer--;
+						signals.DataBus = registers.PC & 0xFF;
+						memory.Write();
+
+						signals.CPU_IsWriting = false;
 
 						return true;
 					}
@@ -132,7 +140,7 @@ namespace nvic
 						signals.AddressBus = registers.PC;
 						memory.Read();
 
-						registers.PC = registers.InternalRegister;
+						registers.PC = (signals.DataBus << 8) + registers.InternalRegister8;
 						signals.Executing = false;
 					}
 				}
@@ -154,10 +162,8 @@ namespace nvic
 
 					case 1:
 					{
-						signals.AddressBus = registers.PC;
+						signals.AddressBus = 0x100 + registers.StackPointer++;
 						memory.Read();
-
-						registers.StackPointer++;
 
 						return true;
 					}
@@ -166,9 +172,7 @@ namespace nvic
 					{
 						signals.AddressBus = 0x100 + registers.StackPointer++;
 						memory.Read();
-						registers.InternalRegister8 = signals.DataBus;
-
-						registers.Flags = registers.InternalRegister8 & 0xCF;
+						registers.Flags = signals.DataBus & 0xCF;
 
 						return true;
 					}
@@ -206,18 +210,19 @@ namespace nvic
 					{
 						signals.AddressBus = registers.PC++;
 						memory.Read();
-						registers.InternalRegister = signals.DataBus;
+						registers.BaseAddressLow = signals.DataBus;
+
 						return true;
 					}
 					case 1:
 					{
 						signals.AddressBus = registers.PC;
 						memory.Read();
-						registers.InternalRegister += (signals.DataBus << 8);
-						registers.PC = registers.InternalRegister;
+						registers.BaseAddressHigh = signals.DataBus;
+						
+						registers.PC = registers.BaseAddress;
 
 						signals.Executing = false;
-
 						return true;
 					}
 				}
@@ -239,40 +244,41 @@ namespace nvic
 
 					case 1:
 					{
-						signals.AddressBus = 0x100 + ++registers.StackPointer;
+						signals.AddressBus = 0x100 + registers.StackPointer++;
 						memory.Read();
-						registers.BaseAddressLow = signals.DataBus;
 
 						return true;
 					}
 
 					case 2:
 					{
-						signals.AddressBus = 0x100 + ++registers.StackPointer;
+						signals.AddressBus = 0x100 + registers.StackPointer++;
 						memory.Read();
-						registers.BaseAddressHigh = signals.DataBus;
 
-						registers.PC = (registers.PC & 0xFF00) + registers.BaseAddressLow;
+						registers.BaseAddressLow = signals.DataBus;
 
 						return true;
 					}
 
 					case 3:
 					{
-						signals.AddressBus = registers.PC;
+						signals.AddressBus = 0x100 + registers.StackPointer;
 						memory.Read();
 
-						registers.PC = (registers.BaseAddressHigh << 8) + (registers.PC & 0xFF);
+						registers.BaseAddressHigh = signals.DataBus;
 
 						return true;
 					}
 
 					case 4:
 					{
+						registers.PC = registers.BaseAddress;
+
 						signals.AddressBus = registers.PC;
 						memory.Read();
 
 						registers.PC++;
+
 						signals.Executing = false;
 						return true;
 					}
@@ -374,79 +380,83 @@ namespace nvic
 				return true;
 			};
 
-		constexpr auto OpFF_IRQ = [](Registers& registers, Signals& signals, Memory& memory)
-			{
-				switch (signals.ExecutionCycle++)
-				{
-					case 0:
-					{
-						signals.AddressBus = registers.PC;
-						memory.Read();
-						signals.CPU_IsWriting = true;
-
-						return true;
-					}
-
-					case 1:
-					{
-						signals.AddressBus = 0x100 + registers.StackPointer--;
-						signals.DataBus = registers.PC >> 8;
-						memory.Write();
-						signals.CPU_IsWriting = true;
-
-						return true;
-					}
-
-					case 2:
-					{
-						signals.AddressBus = 0x100 + registers.StackPointer--;
-						signals.DataBus = registers.PC & 0xFF;
-						memory.Write();
-						signals.CPU_IsWriting = true;
-
-						return true;
-					}
-
-					case 3:
-					{
-						signals.AddressBus = 0x100 + registers.StackPointer--;
-						registers.InternalRegister8 = registers.Flags;
-						signals.DataBus = registers.InternalRegister8;
-						memory.Write();
-						signals.CPU_IsWriting = false;
-
-						registers.Flags |= Flag_Interrupt | Flag_Unused;
-
-						return true;
-					}
-
-					case 4:
-					{
-						if (signals.CPU_BreakNMI) signals.AddressBus = 0xFFFA;
-						else signals.AddressBus = 0xFFFE;
-						memory.Read();
-						registers.BaseAddressLow = signals.DataBus;
-
-						return true;
-					}
-
-					case 5:
-					{
-						if (signals.CPU_BreakNMI) signals.AddressBus = 0xFFFB;
-						else signals.AddressBus = 0xFFFF;
-						memory.Read();
-						registers.BaseAddressHigh = signals.DataBus;
-
-						registers.PC = registers.BaseAddress;
-
-						signals.Executing = false;
-						return true;
-					}
-				}
-
-				signals.Executing = false;
-				return true;
-			};
+//		constexpr auto OpFF_IRQ = [](Registers& registers, Signals& signals, Memory& memory)
+//			{
+//				switch (signals.ExecutionCycle++)
+//				{
+//					case 0:
+//					{
+//						signals.AddressBus = registers.PC;
+//						memory.Read();
+//
+//						return true;
+//					}
+//
+//					case 1:
+//					{
+//						signals.CPU_IsWriting = true;
+//
+//						signals.AddressBus = 0x100 + registers.StackPointer--;
+//						signals.DataBus = registers.PC >> 8;
+//						memory.Write();
+//
+//
+//						return true;
+//					}
+//
+//					case 2:
+//					{
+//						signals.CPU_IsWriting = true;
+//
+//						signals.AddressBus = 0x100 + registers.StackPointer--;
+//						signals.DataBus = registers.PC & 0xFF;
+//						memory.Write();
+//
+//						return true;
+//					}
+//
+//					case 3:
+//					{
+//						signals.CPU_IsWriting = true;
+//
+//						signals.AddressBus = 0x100 + registers.StackPointer--;
+//						registers.InternalRegister8 = registers.Flags;
+//						signals.DataBus = registers.InternalRegister8;
+//						memory.Write();
+//
+//						registers.Flags |= Flag_Interrupt | Flag_Unused;
+//						signals.CPU_IsWriting = true;
+//
+//						return true;
+//					}
+//
+//					case 4:
+//					{
+//						if (signals.CPU_BreakNMI) signals.AddressBus = 0xFFFA;
+//						else signals.AddressBus = 0xFFFE;
+//						memory.Read();
+//						registers.BaseAddressLow = signals.DataBus;
+//
+//						return true;
+//					}
+//
+//					case 5:
+//					{
+//						if (signals.CPU_BreakNMI) signals.AddressBus = 0xFFFB;
+//						else signals.AddressBus = 0xFFFF;
+//						memory.Read();
+//						registers.BaseAddressHigh = signals.DataBus;
+//
+//						registers.PC = registers.BaseAddress;
+//
+//						signals.Executing = false;
+//						return true;
+//					}
+//				}
+//
+//				signals.Executing = false;
+//				return true;
+//			};
 
 
 	}

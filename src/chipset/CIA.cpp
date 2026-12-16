@@ -34,6 +34,9 @@ namespace nvic
 	{
 		std::uint16_t startAddress = 0xC00 + m_ID * 0x100;
 
+		// NMI is edge triggered, so set it to default false here
+		m_PendingNMI = false;
+
 		if (m_ID == 0)
 		{
 			m_TimerA_Low = m_Registers.CIA1_TimerA_LowByte_Latch;
@@ -146,8 +149,6 @@ namespace nvic
 					{
 						if (!(interruptControl & 0x80))
 							m_PendingNMI = true;
-						else
-							m_PendingNMI = false;
 
 						interruptControl |= 0x80;
 					}
@@ -192,8 +193,6 @@ namespace nvic
 					{
 						if (!(interruptControl & 0x80))
 							m_PendingNMI = true;
-						else
-							m_PendingNMI = false;
 
 						interruptControl |= 0x80;
 					}

@@ -57,9 +57,7 @@ namespace nvic
 
 					case 1:
 					{
-						registers.StackPointer++;
-
-						signals.AddressBus = 0x100 + registers.StackPointer;
+						signals.AddressBus = 0x100 + registers.StackPointer++;
 						memory.Read();
 
 						return true;
@@ -117,14 +115,12 @@ namespace nvic
 						signals.AddressBus = registers.PC;
 						memory.Read();
 
-						registers.StackPointer++;
-
 						return true;
 					}
 
 					case 1:
 					{
-						signals.AddressBus = 0x100 + registers.StackPointer;
+						signals.AddressBus = 0x100 + registers.StackPointer++;
 						memory.Read();
 
 						return true;
