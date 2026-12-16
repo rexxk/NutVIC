@@ -163,5 +163,41 @@ namespace nvic
 				signals.Executing = false;
 				return true;
 			};
+
+			constexpr auto OpF4_NOPzpX = [](Registers& registers, Signals& signals, Memory& memory)
+				{
+					switch (signals.ExecutionCycle++)
+					{
+						case 0:
+						{
+							registers.BaseAddressHigh = 0;
+
+							signals.AddressBus = registers.PC++;
+							memory.Read();
+							registers.BaseAddressLow = signals.DataBus;
+
+							return true;
+						}
+						case 1:
+						{
+							signals.AddressBus = registers.BaseAddress;
+							memory.Read();
+							registers.BaseAddressLow += registers.X;
+
+							return true;
+						}
+
+						case 2:
+						{
+							signals.AddressBus = registers.BaseAddress;
+							memory.Read();
+					
+							signals.Executing = false;
+							return true;
+						}
+					}
+
+				};
+
 	}
 }

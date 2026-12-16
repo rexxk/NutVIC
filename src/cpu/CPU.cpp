@@ -193,6 +193,7 @@ namespace nvic
 		m_OpCodes[0xEE] = opcode::OpEE_INCabs;
 		m_OpCodes[0xF0] = opcode::OpF0_BEQ;
 		m_OpCodes[0xF1] = opcode::OpF1_SBCindY;
+		m_OpCodes[0xF4] = opcode::OpF4_NOPzpX;			// ILLEGAL
 		m_OpCodes[0xF5] = opcode::OpF5_SBCzpX;
 		m_OpCodes[0xF6] = opcode::OpF6_INCzpX;
 		m_OpCodes[0xF8] = opcode::OpF8_SED;
