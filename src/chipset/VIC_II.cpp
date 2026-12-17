@@ -86,9 +86,8 @@ namespace nvic
 	auto VIC_II::Execute(VICPhase phase) -> void
 	{
 		// New rewrite of the VIC-II functionality
-		// - Keep c-access and g-access data
-		// - Move bad line code into standard line code to keep sync
 
+		// Take control of address bus
 		m_Signals.Control &= ~Signal_AddressEnableControl;
 
 		auto* ioMemory = m_Memory.GetChunks().at(0xD)[2];
@@ -97,6 +96,9 @@ namespace nvic
 		auto& vicInterruptEnabled = ioMemory->Data[VIC_InterruptEnabled];
 		auto& vicMemoryPointers = ioMemory->Data[VIC_MemoryPointers];
 		auto& vicControlRegister2 = ioMemory->Data[VIC_ControlRegister2];
+
+		auto& vicSpriteYExpansion = ioMemory->Data[VIC_SpriteYExpansion];
+		auto& vicSpriteEnabled = ioMemory->Data[VIC_SpriteEnabled];
 
 		std::uint8_t RSEL = (vicControlRegister1 & 0x08) ? 1 : 0;
 		std::uint8_t CSEL = (vicControlRegister2 & 0x08) ? 1 : 0;
@@ -161,6 +163,84 @@ namespace nvic
 				vicInterruptRegister |= 0x81;
 				m_Signals.VIC_InterruptLineTriggered = true;
 			}
+
+			if (phase == VICPhase::Phase1)
+			{
+				// P-access Sprite 3
+				m_PAddress = (vicMemoryPointers & 0xF0) << 6;
+				m_PAddress |= (0x7F << 3);
+				m_PAddress |= 3;
+				m_PAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_PAddress;
+				m_Memory.Read();
+
+				m_PData[3] = m_Signals.DataBus;
+			}
+		}
+		else if (m_CycleCounter == 2)
+		{
+			if (phase == VICPhase::Phase1)
+			{
+				// P-access Sprite 4
+				m_PAddress = (vicMemoryPointers & 0xF0) << 6;
+				m_PAddress |= (0x7F << 3);
+				m_PAddress |= 4;
+				m_PAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_PAddress;
+				m_Memory.Read();
+
+				m_PData[4] = m_Signals.DataBus;
+			}
+		}
+		else if (m_CycleCounter == 4)
+		{
+			if (phase == VICPhase::Phase1)
+			{
+				// P-access Sprite 5
+				m_PAddress = (vicMemoryPointers & 0xF0) << 6;
+				m_PAddress |= (0x7F << 3);
+				m_PAddress |= 5;
+				m_PAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_PAddress;
+				m_Memory.Read();
+
+				m_PData[5] = m_Signals.DataBus;
+			}
+		}
+		else if (m_CycleCounter == 6)
+		{
+			if (phase == VICPhase::Phase1)
+			{
+				// P-access Sprite 6
+				m_PAddress = (vicMemoryPointers & 0xF0) << 6;
+				m_PAddress |= (0x7F << 3);
+				m_PAddress |= 6;
+				m_PAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_PAddress;
+				m_Memory.Read();
+
+				m_PData[6] = m_Signals.DataBus;
+			}
+		}
+		else if (m_CycleCounter == 8)
+		{
+			if (phase == VICPhase::Phase1)
+			{
+				// P-access Sprite 7
+				m_PAddress = (vicMemoryPointers & 0xF0) << 6;
+				m_PAddress |= (0x7F << 3);
+				m_PAddress |= 7;
+				m_PAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_PAddress;
+				m_Memory.Read();
+
+				m_PData[7] = m_Signals.DataBus;
+			}
 		}
 		else if (m_CycleCounter == 11)
 		{
@@ -217,19 +297,64 @@ namespace nvic
 				m_CData[m_VideoMemoryLineIndex] = m_Signals.DataBus + ((ioMemory->Data[0x800 + m_VideoCounter] & 0x0F) << 8);
 			}
 		}
-		else if (m_CycleCounter == 55)
-		{
-			if (phase == VICPhase::Phase2)
-			{
-				__debugbreak();
-			}
-		}
 		else if (m_CycleCounter == 53)
 		{
 			if (phase == VICPhase::Phase2)
 			{
 				m_Signals.Control |= Signal_BusAvailable | Signal_AddressEnableControl;
 				m_BadLine = false;
+			}
+		}
+		else if (m_CycleCounter == 54)
+		{
+			if (phase == VICPhase::Phase1)
+			{
+				// Check sprites
+				for (auto i = 0; i < 8; i++)
+				{
+					auto yPosition = ioMemory->Data[VIC_Sprite0CoordinateY + (i * 2)];
+
+					if ((vicSpriteEnabled & (1 << i)) && (yPosition == (m_RasterLine & 0xFF)))
+					{
+						m_SpriteActive[i] = true;
+
+						m_MOBDataCounterBase = 0;
+
+						if (vicSpriteYExpansion & (1 << i))
+							m_YExpansion[i] = false;
+					}
+					else
+						m_SpriteActive[i] = false;
+				}
+			}
+		}
+		else if (m_CycleCounter == 55)
+		{
+			// Set expansion flip flop
+			if (phase == VICPhase::Phase1)
+			{
+				// Check sprites - AGAIN
+				for (auto i = 0; i < 8; i++)
+				{
+					auto yPosition = ioMemory->Data[VIC_Sprite0CoordinateY + (i * 2)];
+
+					if ((vicSpriteEnabled & (1 << i)) && (yPosition == (m_RasterLine & 0xFF)))
+					{
+						m_SpriteActive[i] = true;
+
+						m_MOBDataCounterBase = 0;
+
+						if (vicSpriteYExpansion & (1 << i))
+							m_YExpansion[i] = false;
+					}
+					else
+						m_SpriteActive[i] = false;
+				}
+			}
+
+			if (phase == VICPhase::Phase2)
+			{
+				__debugbreak();
 			}
 		}
 		else if (m_CycleCounter == 57)
@@ -244,6 +369,49 @@ namespace nvic
 				{
 					m_RowCounter++;
 				}
+
+				// P-access Sprite 0
+				m_PAddress = (vicMemoryPointers & 0xF0) << 6;
+				m_PAddress |= (0x7F << 3);
+				m_PAddress |= 0;
+				m_PAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_PAddress;
+				m_Memory.Read();
+
+				m_PData[0] = m_Signals.DataBus;
+			}
+		}
+		else if (m_CycleCounter == 59)
+		{
+			if (phase == VICPhase::Phase1)
+			{
+				// P-access Sprite 1
+				m_PAddress = (vicMemoryPointers & 0xF0) << 6;
+				m_PAddress |= (0x7F << 3);
+				m_PAddress |= 1;
+				m_PAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_PAddress;
+				m_Memory.Read();
+
+				m_PData[1] = m_Signals.DataBus;
+			}
+		}
+		else if (m_CycleCounter == 61)
+		{
+			if (phase == VICPhase::Phase1)
+			{
+				// P-access Sprite 1
+				m_PAddress = (vicMemoryPointers & 0xF0) << 6;
+				m_PAddress |= (0x7F << 3);
+				m_PAddress |= 2;
+				m_PAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_PAddress;
+				m_Memory.Read();
+
+				m_PData[2] = m_Signals.DataBus;
 			}
 		}
 		else if (m_CycleCounter == 62)
@@ -293,8 +461,10 @@ namespace nvic
 								// Draw character for the current raster line
 								for (std::uint8_t i = 0; i < 8; i++)
 								{
-									auto pixel = gData & (1 << (7 - i));
-									m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixel ? ColorPalette[color] : ColorPalette[m_BackgroundColorIndex1];
+									auto pixelValue = gData & (1 << (7 - i));
+									m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[color] : ColorPalette[m_BackgroundColorIndex1];
+
+									m_Background[i] = (pixelValue == 0);
 								}
 
 								break;
@@ -328,6 +498,9 @@ namespace nvic
 										auto location = (m_CycleCounter - 11) * 8 + (m_RasterLine - UpperVisibleRasterLinePAL) * 403 + i * 2;
 										m_Pixels[location] = ColorPalette[color];
 										m_Pixels[location + 1] = ColorPalette[color];
+
+										m_Background[i * 2] = (pixelValue < 2);
+										m_Background[(i * 2) + 1] = (pixelValue < 2);
 									}
 								}
 								else
@@ -336,6 +509,8 @@ namespace nvic
 									{
 										auto pixelValue = gData & (1 << (7 - i));
 										m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[(m_CData[m_VideoMemoryLineIndex] >> 8) & 0x7] : ColorPalette[m_BackgroundColorIndex1];
+
+										m_Background[i] = (pixelValue == 0);
 									}
 								}
 
@@ -358,8 +533,10 @@ namespace nvic
 
 								for (auto i = 0; i < 8; i++)
 								{
-									auto pixel = gData & (1 << (7 - i));
-									m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixel ? ColorPalette[color1] : ColorPalette[color0];
+									auto pixelValue = gData & (1 << (7 - i));
+									m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[color1] : ColorPalette[color0];
+
+									m_Background[i] = (pixelValue == 0);
 								}
 
 								break;
@@ -384,16 +561,19 @@ namespace nvic
 								// Draw character for the current raster line
 								for (std::uint8_t i = 0; i < 4; i++)
 								{
-									auto colorSelect = (gData >> ((3 - i) * 2)) & 0x03;
+									auto pixelValue = (gData >> ((3 - i) * 2)) & 0x03;
 
-									if (colorSelect == 0) color = m_BackgroundColorIndex1;
-									if (colorSelect == 1) color = color01;
-									if (colorSelect == 2) color = color10;
-									if (colorSelect == 3) color = color11;
+									if (pixelValue == 0) color = m_BackgroundColorIndex1;
+									if (pixelValue == 1) color = color01;
+									if (pixelValue == 2) color = color10;
+									if (pixelValue == 3) color = color11;
 
 									auto location = ((m_CycleCounter - 11) * 8) + (i * 2) + (m_RasterLine - UpperVisibleRasterLinePAL) * 403;
 									m_Pixels[location] = ColorPalette[color];
 									m_Pixels[location + 1] = ColorPalette[color];
+
+									m_Background[i * 2] = (pixelValue < 2);
+									m_Background[(i * 2) + 1] = (pixelValue < 2);
 								}
 
 								break;

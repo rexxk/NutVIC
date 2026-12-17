@@ -115,6 +115,7 @@ namespace nvic
 		bool m_LineFinished{ false };
 		std::uint8_t m_LinesRendered{};
 
+		std::array<bool, 8> m_Background{ false };
 		bool m_ScreenEnable{ false };
 
 		bool m_PendingInterrupt{ false };
@@ -126,8 +127,20 @@ namespace nvic
 		std::uint8_t m_RowCounter{};
 		std::uint8_t m_VideoMemoryLineIndex{};
 
+		std::uint8_t m_MOBDataCounter{};
+		std::uint8_t m_MOBDataCounterBase{};
+
+		std::array<std::uint32_t, 8> m_MOBSequencer{};
+		std::array<bool, 8> m_YExpansion{};
+		std::array<bool, 8> m_SpriteActive{};
+
+		std::array<std::uint8_t, 8> m_PData{};
+
 		std::uint16_t m_CAddress{};
 		std::uint16_t m_GAddress{};
+
+		std::uint16_t m_PAddress{};
+		std::uint16_t m_SAddress{};
 
 		std::vector<std::uint16_t> m_CData;
 
