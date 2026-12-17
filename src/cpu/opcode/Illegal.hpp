@@ -41,6 +41,9 @@ namespace nvic
 						return true;
 					}
 				}
+
+				signals.Executing = false;
+				return true;
 			};
 
 		constexpr auto Op33_RLAindY = [](Registers& registers, Signals& signals, Memory& memory)
@@ -149,6 +152,8 @@ namespace nvic
 					}
 				}
 
+				signals.Executing = false;
+				return true;
 			};
 
 		constexpr auto Op34_NOPzpX = [](Registers& registers, Signals& signals, Memory& memory)
@@ -184,6 +189,8 @@ namespace nvic
 					}
 				}
 
+				signals.Executing = false;
+				return true;
 			};
 
 		constexpr auto Op3A_NOP = [](Registers& registers, Signals& signals, Memory& memory)
@@ -372,6 +379,8 @@ namespace nvic
 						}
 					}
 
+					signals.Executing = false;
+					return true;
 				};
 
 	}
