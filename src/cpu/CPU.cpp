@@ -50,6 +50,7 @@ namespace nvic
 		m_OpCodes[0x08] = opcode::Op08_PHP;
 		m_OpCodes[0x09] = opcode::Op09_ORA;
 		m_OpCodes[0x0A] = opcode::Op0A_ASL;
+		m_OpCodes[0x0C] = opcode::Op0C_NOPabs;		// INVALID
 		m_OpCodes[0x0D] = opcode::Op0D_ORAabs;
 		m_OpCodes[0x0E] = opcode::Op0E_ASLabs;
 		m_OpCodes[0x10] = opcode::Op10_BPL;
@@ -74,11 +75,13 @@ namespace nvic
 		m_OpCodes[0x2E] = opcode::Op2E_ROLabs;
 		m_OpCodes[0x30] = opcode::Op30_BMI;
 		m_OpCodes[0x31] = opcode::Op31_ANDindY;
+		m_OpCodes[0x33] = opcode::Op33_RLAindY;		// ILLEGAL
+		m_OpCodes[0x34] = opcode::Op34_NOPzpX;		// ILLEGAL
 		m_OpCodes[0x35] = opcode::Op35_ANDzpX;
 		m_OpCodes[0x36] = opcode::Op36_ROLzpX;
 		m_OpCodes[0x38] = opcode::Op38_SEC;
 		m_OpCodes[0x39] = opcode::Op39_ANDabsY;
-		m_OpCodes[0x3A] = opcode::Op3A_NOP;			// ILLEGAL
+//		m_OpCodes[0x3A] = opcode::Op3A_NOP;			// ILLEGAL
 		m_OpCodes[0x3D] = opcode::Op3D_ANDabsX;
 		m_OpCodes[0x3E] = opcode::Op3E_ROLabsX;
 		m_OpCodes[0x40] = opcode::Op40_RTI;
@@ -115,10 +118,10 @@ namespace nvic
 		m_OpCodes[0x76] = opcode::Op76_RORzpX;
 		m_OpCodes[0x78] = opcode::Op78_SEI;
 		m_OpCodes[0x79] = opcode::Op79_ADCabsY;
-		m_OpCodes[0x7A] = opcode::OpEA_NOP;				// INVALID OP - treated as NOP
+//		m_OpCodes[0x7A] = opcode::OpEA_NOP;				// INVALID OP - treated as NOP
 		m_OpCodes[0x7D] = opcode::Op7D_ADCabsX;
 		m_OpCodes[0x7E] = opcode::Op7E_RORabsX;
-		m_OpCodes[0x7F] = opcode::Op7F_RRCabsX;			// ILLEGAL
+//		m_OpCodes[0x7F] = opcode::Op7F_RRCabsX;			// ILLEGAL
 		m_OpCodes[0x81] = opcode::Op81_STAindX;
 		m_OpCodes[0x84] = opcode::Op84_STYzp;
 		m_OpCodes[0x85] = opcode::Op85_STAzp;
@@ -177,7 +180,7 @@ namespace nvic
 		m_OpCodes[0xD6] = opcode::OpD6_DECzpX;
 		m_OpCodes[0xD8] = opcode::OpD8_CLD;
 		m_OpCodes[0xD9] = opcode::OpD9_CMPabsY;
-		m_OpCodes[0xDC] = opcode::OpDC_NOP3bytes;		// INVALID OP
+//		m_OpCodes[0xDC] = opcode::OpDC_NOP3bytes;		// INVALID OP
 		m_OpCodes[0xDD] = opcode::OpDD_CMPabsX;
 		m_OpCodes[0xDE] = opcode::OpDE_DECabsX;
 		m_OpCodes[0xE0] = opcode::OpE0_CPX;
@@ -193,7 +196,7 @@ namespace nvic
 		m_OpCodes[0xEE] = opcode::OpEE_INCabs;
 		m_OpCodes[0xF0] = opcode::OpF0_BEQ;
 		m_OpCodes[0xF1] = opcode::OpF1_SBCindY;
-		m_OpCodes[0xF4] = opcode::OpF4_NOPzpX;			// ILLEGAL
+//		m_OpCodes[0xF4] = opcode::OpF4_NOPzpX;			// ILLEGAL
 		m_OpCodes[0xF5] = opcode::OpF5_SBCzpX;
 		m_OpCodes[0xF6] = opcode::OpF6_INCzpX;
 		m_OpCodes[0xF8] = opcode::OpF8_SED;

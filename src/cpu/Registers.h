@@ -17,7 +17,17 @@ namespace nvic
 		std::uint16_t PC{};
 
 		// CPU internals
-		std::uint16_t InternalRegister{};
+		union
+		{
+			struct
+			{
+				std::uint8_t InternalRegisterLow;
+				std::uint8_t InternalRegisterHigh;
+			};
+
+			std::uint16_t InternalRegister{};
+		};
+
 		std::uint8_t InternalRegister8{};
 
 		union
