@@ -145,6 +145,13 @@ namespace nvic
 					m_VideoCounterBase = 0;
 				}
 
+				m_XPosition = 0;
+
+				for (auto i = 0; i < 8; i++)
+					m_PixelPointer[i] = 0;
+
+				std::memset(m_SpriteColorMap.data(), 0, 408);
+
 				// Is it a visible line?
 				if (m_RasterLine >= UpperVisibleRasterLinePAL && m_RasterLine <= LowerVisibleRasterLinePAL)
 					m_VisibleRasterLine = true;
@@ -188,7 +195,7 @@ namespace nvic
 				m_Signals.AddressBus = m_SAddress;
 				m_Memory.Read();
 
-				m_SData[3][0] = m_Signals.DataBus;
+				m_MOBSequencer[3] = (m_Signals.DataBus << 16) & 0xFF0000;
 			}
 		}
 		else if (m_CycleCounter == 1)
@@ -204,7 +211,7 @@ namespace nvic
 					m_Signals.AddressBus = m_SAddress;
 					m_Memory.Read();
 
-					m_SData[3][1] = m_Signals.DataBus;
+					m_MOBSequencer[3] |= m_Signals.DataBus << 8;
 				}
 
 				if (m_SpriteActive[5])
@@ -220,7 +227,7 @@ namespace nvic
 				m_Signals.AddressBus = m_SAddress;
 				m_Memory.Read();
 
-				m_SData[3][2] = m_Signals.DataBus;
+				m_MOBSequencer[3] |= m_Signals.DataBus;
 
 				if (m_SpriteActive[4])
 					m_Signals.Control &= ~Signal_BusAvailable;
@@ -254,7 +261,7 @@ namespace nvic
 				m_Signals.AddressBus = m_SAddress;
 				m_Memory.Read();
 
-				m_SData[4][0] = m_Signals.DataBus;
+				m_MOBSequencer[4] = (m_Signals.DataBus << 16) & 0xFF0000;
 			}
 		}
 		else if (m_CycleCounter == 3)
@@ -270,7 +277,7 @@ namespace nvic
 					m_Signals.AddressBus = m_SAddress;
 					m_Memory.Read();
 
-					m_SData[4][1] = m_Signals.DataBus;
+					m_MOBSequencer[4] |= m_Signals.DataBus << 8;
 				}
 
 				if (m_SpriteActive[6])
@@ -286,7 +293,7 @@ namespace nvic
 				m_Signals.AddressBus = m_SAddress;
 				m_Memory.Read();
 
-				m_SData[4][2] = m_Signals.DataBus;
+				m_MOBSequencer[4] |= m_Signals.DataBus;
 
 				if (m_SpriteActive[5])
 					m_Signals.Control &= ~Signal_BusAvailable;
@@ -320,7 +327,7 @@ namespace nvic
 				m_Signals.AddressBus = m_SAddress;
 				m_Memory.Read();
 
-				m_SData[5][0] = m_Signals.DataBus;
+				m_MOBSequencer[5] = (m_Signals.DataBus << 16) & 0xFF0000;
 			}
 		}
 		else if (m_CycleCounter == 5)
@@ -336,7 +343,7 @@ namespace nvic
 					m_Signals.AddressBus = m_SAddress;
 					m_Memory.Read();
 
-					m_SData[5][1] = m_Signals.DataBus;
+					m_MOBSequencer[5] |= m_Signals.DataBus << 8;
 				}
 
 				if (m_SpriteActive[7])
@@ -352,7 +359,7 @@ namespace nvic
 				m_Signals.AddressBus = m_SAddress;
 				m_Memory.Read();
 
-				m_SData[5][2] = m_Signals.DataBus;
+				m_MOBSequencer[5] |= m_Signals.DataBus;
 
 				if (m_SpriteActive[6])
 					m_Signals.Control &= ~Signal_BusAvailable;
@@ -386,7 +393,7 @@ namespace nvic
 				m_Signals.AddressBus = m_SAddress;
 				m_Memory.Read();
 
-				m_SData[6][0] = m_Signals.DataBus;
+				m_MOBSequencer[6] = (m_Signals.DataBus << 16) & 0xFF0000;
 			}
 		}
 		else if (m_CycleCounter == 7)
@@ -402,7 +409,7 @@ namespace nvic
 					m_Signals.AddressBus = m_SAddress;
 					m_Memory.Read();
 
-					m_SData[6][1] = m_Signals.DataBus;
+					m_MOBSequencer[6] |= m_Signals.DataBus << 8;
 				}
 			}
 
@@ -415,7 +422,7 @@ namespace nvic
 				m_Signals.AddressBus = m_SAddress;
 				m_Memory.Read();
 
-				m_SData[6][2] = m_Signals.DataBus;
+				m_MOBSequencer[6] |= m_Signals.DataBus;
 
 				if (m_SpriteActive[7])
 					m_Signals.Control &= ~Signal_BusAvailable;
@@ -449,7 +456,7 @@ namespace nvic
 				m_Signals.AddressBus = m_SAddress;
 				m_Memory.Read();
 
-				m_SData[7][0] = m_Signals.DataBus;
+				m_MOBSequencer[7] = (m_Signals.DataBus << 16) & 0xFF0000;
 			}
 		}
 		else if (m_CycleCounter == 9)
@@ -465,7 +472,7 @@ namespace nvic
 					m_Signals.AddressBus = m_SAddress;
 					m_Memory.Read();
 
-					m_SData[7][1] = m_Signals.DataBus;
+					m_MOBSequencer[7] |= m_Signals.DataBus << 8;
 				}
 			}
 
@@ -478,7 +485,7 @@ namespace nvic
 				m_Signals.AddressBus = m_SAddress;
 				m_Memory.Read();
 
-				m_SData[7][2] = m_Signals.DataBus;
+				m_MOBSequencer[7] |= m_Signals.DataBus;
 
 				m_Signals.Control |= Signal_BusAvailable;
 			}
@@ -645,7 +652,7 @@ namespace nvic
 				m_Signals.AddressBus = m_SAddress;
 				m_Memory.Read();
 
-				m_SData[0][0] = m_Signals.DataBus;
+				m_MOBSequencer[0] = (m_Signals.DataBus << 16) & 0xFF0000;
 			}
 		}
 		else if (m_CycleCounter == 58)
@@ -661,7 +668,7 @@ namespace nvic
 					m_Signals.AddressBus = m_SAddress;
 					m_Memory.Read();
 
-					m_SData[0][1] = m_Signals.DataBus;
+					m_MOBSequencer[0] |= m_Signals.DataBus << 8;
 				}
 
 				if (m_SpriteActive[2])
@@ -677,7 +684,7 @@ namespace nvic
 				m_Signals.AddressBus = m_SAddress;
 				m_Memory.Read();
 
-				m_SData[0][2] = m_Signals.DataBus;
+				m_MOBSequencer[0] |= m_Signals.DataBus;
 
 				if (m_SpriteActive[1])
 					m_Signals.Control &= ~Signal_BusAvailable;
@@ -712,7 +719,7 @@ namespace nvic
 				m_Signals.AddressBus = m_SAddress;
 				m_Memory.Read();
 
-				m_SData[1][0] = m_Signals.DataBus;
+				m_MOBSequencer[1] = (m_Signals.DataBus << 16) & 0xFF0000;
 			}
 		}
 		else if (m_CycleCounter == 60)
@@ -728,7 +735,7 @@ namespace nvic
 					m_Signals.AddressBus = m_SAddress;
 					m_Memory.Read();
 
-					m_SData[1][1] = m_Signals.DataBus;
+					m_MOBSequencer[1] |= m_Signals.DataBus << 8;
 				}
 
 				if (m_SpriteActive[3])
@@ -744,7 +751,7 @@ namespace nvic
 				m_Signals.AddressBus = m_SAddress;
 				m_Memory.Read();
 
-				m_SData[1][2] = m_Signals.DataBus;
+				m_MOBSequencer[1] |= m_Signals.DataBus;
 
 				if (m_SpriteActive[2])
 					m_Signals.Control &= ~Signal_BusAvailable;
@@ -778,7 +785,7 @@ namespace nvic
 				m_Signals.AddressBus = m_SAddress;
 				m_Memory.Read();
 
-				m_SData[2][0] = m_Signals.DataBus;
+				m_MOBSequencer[2] = (m_Signals.DataBus << 16) & 0xFF0000;
 			}
 		}
 		else if (m_CycleCounter == 62)
@@ -802,7 +809,7 @@ namespace nvic
 					m_Signals.AddressBus = m_SAddress;
 					m_Memory.Read();
 
-					m_SData[2][1] = m_Signals.DataBus;
+					m_MOBSequencer[2] |= m_Signals.DataBus << 8;
 				}
 
 				if (m_SpriteActive[4])
@@ -818,7 +825,7 @@ namespace nvic
 				m_Signals.AddressBus = m_SAddress;
 				m_Memory.Read();
 
-				m_SData[2][2] = m_Signals.DataBus;
+				m_MOBSequencer[2] |= m_Signals.DataBus;
 			
 				if (m_SpriteActive[3])
 					m_Signals.Control &= ~Signal_BusAvailable;
@@ -834,7 +841,10 @@ namespace nvic
 			if (m_VisibleRasterLine && (phase == VICPhase::Phase1))
 			{
 				for (auto i = 0; i < 8; i++)
+				{
 					m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[m_BorderColorIndex];
+					m_XPosition++;
+				}
 			}
 		}
 		else if (m_CycleCounter >= 15 && m_CycleCounter < 55)
@@ -845,6 +855,34 @@ namespace nvic
 				{
 					if ((m_RasterLine >= UpperDisplayLine[RSEL]) && (m_RasterLine <= LowerDisplayLine[RSEL]) && m_ScreenEnable) // && !((!CSEL && (m_CycleCounter == 15)) || (!CSEL && (m_CycleCounter == 54)))) // && m_VisibleRasterLine)
 					{
+						std::uint8_t spriteColor{};
+
+						// Get sprite color(s)
+						for (std::uint8_t i = 7; i > 0; i--)
+						{
+							if (m_SpriteActive[i])
+							{
+								// Get X position
+								std::uint16_t spriteXPosition = ioMemory->Data[VIC_Sprite0CoordinateX + (i * 2)];
+								if (ioMemory->Data[VIC_SpriteCoordinateXMSB] & (1 << i)) spriteXPosition |= 0x100;
+
+								// Start sequencer
+
+								for (std::uint8_t j = 0; j < 8; j++)
+								{
+									if (((spriteXPosition + m_PixelPointer[i]) == m_XPosition) && (m_PixelPointer[i] < 24))
+									{
+										m_SpriteColorMap[m_XPosition] = m_MOBSequencer[i] & 1 << (23 - m_PixelPointer[i]) ? ioMemory->Data[VIC_ColorSprite0 + i] : 0;
+										m_PixelPointer[i]++;
+									}
+
+									m_XPosition++;
+								}
+
+								m_XPosition -= 8;
+							}
+						}
+
 						// Main display area
 						switch (m_ScreenMode)
 						{
@@ -867,6 +905,7 @@ namespace nvic
 									auto pixelValue = gData & (1 << (7 - i));
 									m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[color] : ColorPalette[m_BackgroundColorIndex1];
 
+									m_XPosition++;
 									m_Background[i] = (pixelValue == 0);
 								}
 
@@ -902,6 +941,7 @@ namespace nvic
 										m_Pixels[location] = ColorPalette[color];
 										m_Pixels[location + 1] = ColorPalette[color];
 
+										m_XPosition += 2;
 										m_Background[i * 2] = (pixelValue < 2);
 										m_Background[(i * 2) + 1] = (pixelValue < 2);
 									}
@@ -913,6 +953,7 @@ namespace nvic
 										auto pixelValue = gData & (1 << (7 - i));
 										m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[(m_CData[m_VideoMemoryLineIndex] >> 8) & 0x7] : ColorPalette[m_BackgroundColorIndex1];
 
+										m_XPosition++;
 										m_Background[i] = (pixelValue == 0);
 									}
 								}
@@ -939,6 +980,7 @@ namespace nvic
 									auto pixelValue = gData & (1 << (7 - i));
 									m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[color1] : ColorPalette[color0];
 
+									m_XPosition++;
 									m_Background[i] = (pixelValue == 0);
 								}
 
@@ -975,6 +1017,7 @@ namespace nvic
 									m_Pixels[location] = ColorPalette[color];
 									m_Pixels[location + 1] = ColorPalette[color];
 
+									m_XPosition += 2;
 									m_Background[i * 2] = (pixelValue < 2);
 									m_Background[(i * 2) + 1] = (pixelValue < 2);
 								}
@@ -996,7 +1039,10 @@ namespace nvic
 					else
 					{
 						for (auto i = 0; i < 8; i++)
+						{
 							m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[m_BorderColorIndex];
+							m_XPosition++;
+						}
 
 						if (m_BadLine)
 						{

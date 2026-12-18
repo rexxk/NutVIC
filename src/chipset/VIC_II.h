@@ -127,6 +127,8 @@ namespace nvic
 		std::uint8_t m_RowCounter{};
 		std::uint8_t m_VideoMemoryLineIndex{};
 
+		std::uint16_t m_XPosition{};
+
 		// Sprite data
 		std::array<std::uint8_t, 8> m_MOBDataCounter{};
 		std::array<std::uint8_t, 8> m_MOBDataCounterBase{};
@@ -134,7 +136,8 @@ namespace nvic
 		std::array<bool, 8> m_YExpansion{};
 		std::array<bool, 8> m_SpriteActive{};
 		std::array<std::uint8_t, 8> m_PData{};
-		std::array<std::array<std::uint8_t, 3>, 8> m_SData{};
+		std::array<std::uint8_t, 8> m_PixelPointer{};
+		std::array<std::uint8_t, 408> m_SpriteColorMap{};
 
 		std::uint16_t m_CAddress{};
 		std::uint16_t m_GAddress{};
