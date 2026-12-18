@@ -183,7 +183,8 @@ namespace nvic
 					bool busAvailable = m_Signals.Control & Signal_BusAvailable;
 					bool addressEnable = m_Signals.Control & Signal_AddressEnableControl;
 
-					if ((busAvailable && addressEnable) || (!(addressEnable) && m_Signals.CPU_IsWriting))
+					if ((busAvailable && addressEnable) || (!(busAvailable) && m_Signals.CPU_IsWriting))
+//					if ((busAvailable && addressEnable) || (!(addressEnable) && m_Signals.CPU_IsWriting))
 					{
 						m_CPU.Update();
 						m_CPU.Execute();

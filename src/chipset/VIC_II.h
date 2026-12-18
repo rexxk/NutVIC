@@ -127,14 +127,14 @@ namespace nvic
 		std::uint8_t m_RowCounter{};
 		std::uint8_t m_VideoMemoryLineIndex{};
 
-		std::uint8_t m_MOBDataCounter{};
-		std::uint8_t m_MOBDataCounterBase{};
-
+		// Sprite data
+		std::array<std::uint8_t, 8> m_MOBDataCounter{};
+		std::array<std::uint8_t, 8> m_MOBDataCounterBase{};
 		std::array<std::uint32_t, 8> m_MOBSequencer{};
 		std::array<bool, 8> m_YExpansion{};
 		std::array<bool, 8> m_SpriteActive{};
-
 		std::array<std::uint8_t, 8> m_PData{};
+		std::array<std::array<std::uint8_t, 3>, 8> m_SData{};
 
 		std::uint16_t m_CAddress{};
 		std::uint16_t m_GAddress{};

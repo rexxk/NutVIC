@@ -137,35 +137,35 @@ namespace nvic
 		// Do cycle specific work
 		if (m_CycleCounter == 0)
 		{
-			// Reset VCBase if rasterline = 0
-			if (m_RasterLine == 0)
-			{
-				m_VideoCounterBase = 0;
-			}
-
-			// Is it a visible line?
-			if (m_RasterLine >= UpperVisibleRasterLinePAL && m_RasterLine <= LowerVisibleRasterLinePAL)
-				m_VisibleRasterLine = true;
-			else
-				m_VisibleRasterLine = false;
-
-			// Update raster line register
-			ioMemory->Data[VIC_RasterCounter] = static_cast<std::uint8_t>(m_RasterLine & 0xFF);
-
-			if (m_RasterLine & 0x100)
-				ioMemory->Data[VIC_ControlRegister1] |= (1 << 7);
-			else
-				ioMemory->Data[VIC_ControlRegister1] &= ~(1 << 7);
-
-			// Trigger raster line interrupt if possible
-			if (((m_RasterLine + m_RasterInterruptOffset) == m_RasterInterruptLine) && (vicInterruptEnabled & 0x01) && !(m_Signals.VIC_InterruptLineTriggered))
-			{
-				vicInterruptRegister |= 0x81;
-				m_Signals.VIC_InterruptLineTriggered = true;
-			}
-
 			if (phase == VICPhase::Phase1)
 			{
+				// Reset VCBase if rasterline = 0
+				if (m_RasterLine == 0)
+				{
+					m_VideoCounterBase = 0;
+				}
+
+				// Is it a visible line?
+				if (m_RasterLine >= UpperVisibleRasterLinePAL && m_RasterLine <= LowerVisibleRasterLinePAL)
+					m_VisibleRasterLine = true;
+				else
+					m_VisibleRasterLine = false;
+
+				// Update raster line register
+				ioMemory->Data[VIC_RasterCounter] = static_cast<std::uint8_t>(m_RasterLine & 0xFF);
+
+				if (m_RasterLine & 0x100)
+					ioMemory->Data[VIC_ControlRegister1] |= (1 << 7);
+				else
+					ioMemory->Data[VIC_ControlRegister1] &= ~(1 << 7);
+
+				// Trigger raster line interrupt if possible
+				if (((m_RasterLine + m_RasterInterruptOffset) == m_RasterInterruptLine) && (vicInterruptEnabled & 0x01) && !(m_Signals.VIC_InterruptLineTriggered))
+				{
+					vicInterruptRegister |= 0x81;
+					m_Signals.VIC_InterruptLineTriggered = true;
+				}
+
 				// P-access Sprite 3
 				m_PAddress = (vicMemoryPointers & 0xF0) << 6;
 				m_PAddress |= (0x7F << 3);
@@ -176,6 +176,56 @@ namespace nvic
 				m_Memory.Read();
 
 				m_PData[3] = m_Signals.DataBus;
+			}
+
+			// Sprite 3 DMA
+			if (phase == VICPhase::Phase2 && m_SpriteActive[3])
+			{
+				m_SAddress = m_PData[3] << 6;
+				m_SAddress |= m_MOBDataCounter[3]++ & 0x3F;
+				m_SAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_SAddress;
+				m_Memory.Read();
+
+				m_SData[3][0] = m_Signals.DataBus;
+			}
+		}
+		else if (m_CycleCounter == 1)
+		{
+			if (phase == VICPhase::Phase1)
+			{
+				if (m_SpriteActive[3])
+				{
+					m_SAddress = m_PData[3] << 6;
+					m_SAddress |= m_MOBDataCounter[3]++ & 0x3F;
+					m_SAddress += BankAddress[m_RAMSelect];
+
+					m_Signals.AddressBus = m_SAddress;
+					m_Memory.Read();
+
+					m_SData[3][1] = m_Signals.DataBus;
+				}
+
+				if (m_SpriteActive[5])
+					m_Signals.Control &= ~Signal_BusAvailable;
+			}
+
+			if (phase == VICPhase::Phase2 && m_SpriteActive[3])
+			{
+				m_SAddress = m_PData[3] << 6;
+				m_SAddress |= m_MOBDataCounter[3]++ & 0x3F;
+				m_SAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_SAddress;
+				m_Memory.Read();
+
+				m_SData[3][2] = m_Signals.DataBus;
+
+				if (m_SpriteActive[4])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
 			}
 		}
 		else if (m_CycleCounter == 2)
@@ -193,6 +243,56 @@ namespace nvic
 
 				m_PData[4] = m_Signals.DataBus;
 			}
+
+			// Sprite 4 DMA
+			if (phase == VICPhase::Phase2 && m_SpriteActive[4])
+			{
+				m_SAddress = m_PData[4] << 6;
+				m_SAddress |= m_MOBDataCounter[4]++ & 0x3F;
+				m_SAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_SAddress;
+				m_Memory.Read();
+
+				m_SData[4][0] = m_Signals.DataBus;
+			}
+		}
+		else if (m_CycleCounter == 3)
+		{
+			if (phase == VICPhase::Phase1)
+			{
+				if (m_SpriteActive[4])
+				{
+					m_SAddress = m_PData[4] << 6;
+					m_SAddress |= m_MOBDataCounter[4]++ & 0x3F;
+					m_SAddress += BankAddress[m_RAMSelect];
+
+					m_Signals.AddressBus = m_SAddress;
+					m_Memory.Read();
+
+					m_SData[4][1] = m_Signals.DataBus;
+				}
+
+				if (m_SpriteActive[6])
+					m_Signals.Control &= ~Signal_BusAvailable;
+			}
+
+			if (phase == VICPhase::Phase2 && m_SpriteActive[4])
+			{
+				m_SAddress = m_PData[4] << 6;
+				m_SAddress |= m_MOBDataCounter[4]++ & 0x3F;
+				m_SAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_SAddress;
+				m_Memory.Read();
+
+				m_SData[4][2] = m_Signals.DataBus;
+
+				if (m_SpriteActive[5])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
+			}
 		}
 		else if (m_CycleCounter == 4)
 		{
@@ -208,6 +308,56 @@ namespace nvic
 				m_Memory.Read();
 
 				m_PData[5] = m_Signals.DataBus;
+			}
+
+			// Sprite 5 DMA
+			if (phase == VICPhase::Phase2)
+			{
+				m_SAddress = m_PData[5] << 6;
+				m_SAddress |= m_MOBDataCounter[5]++ & 0x3F;
+				m_SAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_SAddress;
+				m_Memory.Read();
+
+				m_SData[5][0] = m_Signals.DataBus;
+			}
+		}
+		else if (m_CycleCounter == 5)
+		{
+			if (phase == VICPhase::Phase1)
+			{
+				if (m_SpriteActive[5])
+				{
+					m_SAddress = m_PData[5] << 6;
+					m_SAddress |= m_MOBDataCounter[5]++ & 0x3F;
+					m_SAddress += BankAddress[m_RAMSelect];
+
+					m_Signals.AddressBus = m_SAddress;
+					m_Memory.Read();
+
+					m_SData[5][1] = m_Signals.DataBus;
+				}
+
+				if (m_SpriteActive[7])
+					m_Signals.Control &= ~Signal_BusAvailable;
+			}
+
+			if (phase == VICPhase::Phase2 && m_SpriteActive[5])
+			{
+				m_SAddress = m_PData[5] << 6;
+				m_SAddress |= m_MOBDataCounter[5]++ & 0x3F;
+				m_SAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_SAddress;
+				m_Memory.Read();
+
+				m_SData[5][2] = m_Signals.DataBus;
+
+				if (m_SpriteActive[6])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
 			}
 		}
 		else if (m_CycleCounter == 6)
@@ -225,6 +375,53 @@ namespace nvic
 
 				m_PData[6] = m_Signals.DataBus;
 			}
+
+			// Sprite 6 DMA
+			if (phase == VICPhase::Phase2)
+			{
+				m_SAddress = m_PData[6] << 6;
+				m_SAddress |= m_MOBDataCounter[6]++ & 0x3F;
+				m_SAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_SAddress;
+				m_Memory.Read();
+
+				m_SData[6][0] = m_Signals.DataBus;
+			}
+		}
+		else if (m_CycleCounter == 7)
+		{
+			if (phase == VICPhase::Phase1)
+			{
+				if (m_SpriteActive[6])
+				{
+					m_SAddress = m_PData[6] << 6;
+					m_SAddress |= m_MOBDataCounter[6]++ & 0x3F;
+					m_SAddress += BankAddress[m_RAMSelect];
+
+					m_Signals.AddressBus = m_SAddress;
+					m_Memory.Read();
+
+					m_SData[6][1] = m_Signals.DataBus;
+				}
+			}
+
+			if (phase == VICPhase::Phase2 && m_SpriteActive[6])
+			{
+				m_SAddress = m_PData[6] << 6;
+				m_SAddress |= m_MOBDataCounter[6]++ & 0x3F;
+				m_SAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_SAddress;
+				m_Memory.Read();
+
+				m_SData[6][2] = m_Signals.DataBus;
+
+				if (m_SpriteActive[7])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
+			}
 		}
 		else if (m_CycleCounter == 8)
 		{
@@ -240,6 +437,50 @@ namespace nvic
 				m_Memory.Read();
 
 				m_PData[7] = m_Signals.DataBus;
+			}
+
+			// Sprite 7 DMA
+			if (phase == VICPhase::Phase2)
+			{
+				m_SAddress = m_PData[7] << 6;
+				m_SAddress |= m_MOBDataCounter[7]++ & 0x3F;
+				m_SAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_SAddress;
+				m_Memory.Read();
+
+				m_SData[7][0] = m_Signals.DataBus;
+			}
+		}
+		else if (m_CycleCounter == 9)
+		{
+			if (phase == VICPhase::Phase1)
+			{
+				if (m_SpriteActive[7])
+				{
+					m_SAddress = m_PData[7] << 6;
+					m_SAddress |= m_MOBDataCounter[7]++ & 0x3F;
+					m_SAddress += BankAddress[m_RAMSelect];
+
+					m_Signals.AddressBus = m_SAddress;
+					m_Memory.Read();
+
+					m_SData[7][1] = m_Signals.DataBus;
+				}
+			}
+
+			if (phase == VICPhase::Phase2 && m_SpriteActive[7])
+			{
+				m_SAddress = m_PData[7] << 6;
+				m_SAddress |= m_MOBDataCounter[7]++ & 0x3F;
+				m_SAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_SAddress;
+				m_Memory.Read();
+
+				m_SData[7][2] = m_Signals.DataBus;
+
+				m_Signals.Control |= Signal_BusAvailable;
 			}
 		}
 		else if (m_CycleCounter == 11)
@@ -318,7 +559,8 @@ namespace nvic
 					{
 						m_SpriteActive[i] = true;
 
-						m_MOBDataCounterBase = 0;
+						m_MOBDataCounter[i] = 0;
+						m_MOBDataCounterBase[i] = 0;
 
 						if (vicSpriteYExpansion & (1 << i))
 							m_YExpansion[i] = false;
@@ -326,6 +568,9 @@ namespace nvic
 					else
 						m_SpriteActive[i] = false;
 				}
+
+				if (m_SpriteActive[0])
+					m_Signals.Control &= ~Signal_BusAvailable;
 			}
 		}
 		else if (m_CycleCounter == 55)
@@ -342,7 +587,8 @@ namespace nvic
 					{
 						m_SpriteActive[i] = true;
 
-						m_MOBDataCounterBase = 0;
+						m_MOBDataCounter[i] = 0;
+						m_MOBDataCounterBase[i] = 0;
 
 						if (vicSpriteYExpansion & (1 << i))
 							m_YExpansion[i] = false;
@@ -352,9 +598,17 @@ namespace nvic
 				}
 			}
 
-			if (phase == VICPhase::Phase2)
+//			if (phase == VICPhase::Phase2)
+//			{
+//				__debugbreak();
+//			}
+		}
+		else if (m_CycleCounter == 56)
+		{
+			if (phase == VICPhase::Phase1)
 			{
-				__debugbreak();
+				if (m_SpriteActive[1])
+					m_Signals.Control &= ~Signal_BusAvailable;
 			}
 		}
 		else if (m_CycleCounter == 57)
@@ -381,6 +635,56 @@ namespace nvic
 
 				m_PData[0] = m_Signals.DataBus;
 			}
+			// Sprite 0 DMA
+			if (phase == VICPhase::Phase2 && m_SpriteActive[0])
+			{
+				m_SAddress = m_PData[0] << 6;
+				m_SAddress |= m_MOBDataCounter[0]++ & 0x3F;
+				m_SAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_SAddress;
+				m_Memory.Read();
+
+				m_SData[0][0] = m_Signals.DataBus;
+			}
+		}
+		else if (m_CycleCounter == 58)
+		{
+			if (phase == VICPhase::Phase1)
+			{
+				if (m_SpriteActive[0])
+				{
+					m_SAddress = m_PData[0] << 6;
+					m_SAddress |= m_MOBDataCounter[0]++ & 0x3F;
+					m_SAddress += BankAddress[m_RAMSelect];
+
+					m_Signals.AddressBus = m_SAddress;
+					m_Memory.Read();
+
+					m_SData[0][1] = m_Signals.DataBus;
+				}
+
+				if (m_SpriteActive[2])
+					m_Signals.Control &= ~Signal_BusAvailable;
+			}
+
+			if (phase == VICPhase::Phase2 && m_SpriteActive[0])
+			{
+				m_SAddress = m_PData[0] << 6;
+				m_SAddress |= m_MOBDataCounter[0]++ & 0x3F;
+				m_SAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_SAddress;
+				m_Memory.Read();
+
+				m_SData[0][2] = m_Signals.DataBus;
+
+				if (m_SpriteActive[1])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
+			}
+
 		}
 		else if (m_CycleCounter == 59)
 		{
@@ -397,12 +701,62 @@ namespace nvic
 
 				m_PData[1] = m_Signals.DataBus;
 			}
+
+			// Sprite 1 DMA
+			if (phase == VICPhase::Phase2 && m_SpriteActive[1])
+			{
+				m_SAddress = m_PData[1] << 6;
+				m_SAddress |= m_MOBDataCounter[1] & 0x3F;
+				m_SAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_SAddress;
+				m_Memory.Read();
+
+				m_SData[1][0] = m_Signals.DataBus;
+			}
+		}
+		else if (m_CycleCounter == 60)
+		{
+			if (phase == VICPhase::Phase1)
+			{
+				if (m_SpriteActive[1])
+				{
+					m_SAddress = m_PData[1] << 6;
+					m_SAddress |= m_MOBDataCounter[1]++ & 0x3F;
+					m_SAddress += BankAddress[m_RAMSelect];
+
+					m_Signals.AddressBus = m_SAddress;
+					m_Memory.Read();
+
+					m_SData[1][1] = m_Signals.DataBus;
+				}
+
+				if (m_SpriteActive[3])
+					m_Signals.Control &= ~Signal_BusAvailable;
+			}
+
+			if (phase == VICPhase::Phase2 && m_SpriteActive[1])
+			{
+				m_SAddress = m_PData[1] << 6;
+				m_SAddress |= m_MOBDataCounter[1]++ & 0x3F;
+				m_SAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_SAddress;
+				m_Memory.Read();
+
+				m_SData[1][2] = m_Signals.DataBus;
+
+				if (m_SpriteActive[2])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
+			}
 		}
 		else if (m_CycleCounter == 61)
 		{
 			if (phase == VICPhase::Phase1)
 			{
-				// P-access Sprite 1
+				// P-access Sprite 2
 				m_PAddress = (vicMemoryPointers & 0xF0) << 6;
 				m_PAddress |= (0x7F << 3);
 				m_PAddress |= 2;
@@ -413,16 +767,65 @@ namespace nvic
 
 				m_PData[2] = m_Signals.DataBus;
 			}
+
+			// Sprite 2 DMA
+			if (phase == VICPhase::Phase2 && m_SpriteActive[2])
+			{
+				m_SAddress = m_PData[2] << 6;
+				m_SAddress |= m_MOBDataCounter[2] & 0x3F;
+				m_SAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_SAddress;
+				m_Memory.Read();
+
+				m_SData[2][0] = m_Signals.DataBus;
+			}
 		}
 		else if (m_CycleCounter == 62)
 		{
-			if (m_RasterLine++ == 312)
-				m_RasterLine = 0;
+			if (phase == VICPhase::Phase1)
+			{
+				if (m_RasterLine++ == 312)
+					m_RasterLine = 0;
 
-			if (m_BadLine)
-				m_BadLine = false;
+				if (m_BadLine)
+					m_BadLine = false;
 
-			m_Signals.VIC_InterruptLineTriggered = false;
+				m_Signals.VIC_InterruptLineTriggered = false;
+
+				if (m_SpriteActive[2])
+				{
+					m_SAddress = m_PData[2] << 6;
+					m_SAddress |= m_MOBDataCounter[2]++ & 0x3F;
+					m_SAddress += BankAddress[m_RAMSelect];
+
+					m_Signals.AddressBus = m_SAddress;
+					m_Memory.Read();
+
+					m_SData[2][1] = m_Signals.DataBus;
+				}
+
+				if (m_SpriteActive[4])
+					m_Signals.Control &= ~Signal_BusAvailable;
+			}
+
+			if (phase == VICPhase::Phase2 && m_SpriteActive[2])
+			{
+				m_SAddress = m_PData[2] << 6;
+				m_SAddress |= m_MOBDataCounter[2]++ & 0x3F;
+				m_SAddress += BankAddress[m_RAMSelect];
+
+				m_Signals.AddressBus = m_SAddress;
+				m_Memory.Read();
+
+				m_SData[2][2] = m_Signals.DataBus;
+			
+				if (m_SpriteActive[3])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
+			}
+
 		}
 
 
