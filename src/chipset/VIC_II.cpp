@@ -531,6 +531,17 @@ namespace nvic
 		}
 		else if (m_CycleCounter == 14)
 		{
+			if (phase == VICPhase::Phase1)
+			{
+				for (auto i = 0; i < 8; i++)
+				{
+					if (m_YExpansion[i])
+					{
+						m_MOBDataCounterBase[i] += 2;
+					}
+				}
+			}
+
 			if (phase == VICPhase::Phase2)
 			{
 				// C-access needed
@@ -543,6 +554,23 @@ namespace nvic
 				m_Memory.Read();
 
 				m_CData[m_VideoMemoryLineIndex] = m_Signals.DataBus + ((ioMemory->Data[0x800 + m_VideoCounter] & 0x0F) << 8);
+			}
+		}
+		else if (m_CycleCounter == 15)
+		{
+			if (phase == VICPhase::Phase1)
+			{
+				for (auto i = 0; i < 8; i++)
+				{
+					if (m_YExpansion[i])
+						m_MOBDataCounterBase[i]++;
+
+					if (m_MOBDataCounterBase[i] == 63)
+					{
+						m_SpriteActive[i] = false;
+					}
+				}
+
 			}
 		}
 		else if (m_CycleCounter == 53)
@@ -562,6 +590,9 @@ namespace nvic
 				{
 					auto yPosition = ioMemory->Data[VIC_Sprite0CoordinateY + (i * 2)];
 
+					if (vicSpriteYExpansion & (1 << i))
+						m_YExpansion[i] = !m_YExpansion[i];
+
 					if ((vicSpriteEnabled & (1 << i)) && (yPosition == (m_RasterLine & 0xFF)))
 					{
 						m_SpriteActive[i] = true;
@@ -571,9 +602,11 @@ namespace nvic
 
 						if (vicSpriteYExpansion & (1 << i))
 							m_YExpansion[i] = false;
+						else
+							m_YExpansion[i] = true;
 					}
-					else
-						m_SpriteActive[i] = false;
+//					else
+//						m_SpriteActive[i] = false;
 				}
 
 				if (m_SpriteActive[0])
@@ -599,9 +632,11 @@ namespace nvic
 
 						if (vicSpriteYExpansion & (1 << i))
 							m_YExpansion[i] = false;
+						else
+							m_YExpansion[i] = true;
 					}
-					else
-						m_SpriteActive[i] = false;
+//					else
+//						m_SpriteActive[i] = false;
 				}
 			}
 
@@ -629,6 +664,11 @@ namespace nvic
 				else
 				{
 					m_RowCounter++;
+				}
+
+				for (auto i = 0; i < 8; i++)
+				{
+					m_MOBDataCounter[i] = m_MOBDataCounterBase[i];
 				}
 
 				// P-access Sprite 0
@@ -858,7 +898,7 @@ namespace nvic
 						std::uint8_t spriteColor{};
 
 						// Get sprite color(s)
-						for (std::uint8_t i = 7; i > 0; i--)
+						for (std::int8_t i = 7; i >= 0; i--)
 						{
 							if (m_SpriteActive[i])
 							{
