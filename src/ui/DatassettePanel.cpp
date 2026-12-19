@@ -36,8 +36,11 @@ namespace nvic
 		{
 			if (ImGui::Button("Insert"))
 			{
+//				m_Datassette.OpenTapeImage("data/tapes/Barry_McGuigan_World_Championship_Boxing.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/California_Games_Side_1.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/California_Games_Side_2.tap");
+//				m_Datassette.OpenTapeImage("data/tapes/Great_Giana_Sisters,_The.tap");
+//				m_Datassette.OpenTapeImage("data/tapes/Hyper_Sports.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Impossible_Mission.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Infiltrator.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Kikstart_2.tap");
@@ -46,6 +49,7 @@ namespace nvic
 //				m_Datassette.OpenTapeImage("data/tapes/Last_Ninja,_The_Cassette_B.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Last_Ninja_2.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Olympic_Skier.tap");
+//				m_Datassette.OpenTapeImage("data/tapes/Paperboy.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Pirates!_Side_1.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Pirates!_Side_2.tap");
 //				m_Datassette.OpenTapeImage("data/tapes/Pitstop_II.tap");
