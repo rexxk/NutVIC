@@ -39,7 +39,7 @@ namespace nvic
 		if (!keys[GLFW_KEY_KP_6]) value &= ~0x08;
 		if (!keys[GLFW_KEY_KP_0]) value &= ~0x10;
 
-		m_IOMemory.Data[0xC00 + portValue] &= value;
+		m_IOMemory.Data[0xC00 + portValue] &= (value & ~direction);
 	}
 
 	auto Joystick::SwapPort() -> void

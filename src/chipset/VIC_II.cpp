@@ -148,7 +148,10 @@ namespace nvic
 				m_XPosition = 0;
 
 				for (auto i = 0; i < 8; i++)
+				{
+					m_SpriteDrawCycle[i] = false;
 					m_PixelPointer[i] = 0;
+				}
 
 				std::memset(m_SpriteColorMap.data(), 0, 408);
 
@@ -689,6 +692,9 @@ namespace nvic
 				m_SAddress |= m_MOBDataCounter[0]++ & 0x3F;
 				m_SAddress += BankAddress[m_RAMSelect];
 
+				// 0000 0000 1100 0011
+				// 0011 0000 1100 0000
+
 				m_Signals.AddressBus = m_SAddress;
 				m_Memory.Read();
 
@@ -897,30 +903,55 @@ namespace nvic
 					{
 						std::uint8_t spriteColor{};
 
-						// Get sprite color(s)
+						// Draw the sprites in the cycle range
 						for (std::int8_t i = 7; i >= 0; i--)
 						{
-							if (m_SpriteActive[i])
+							if (!m_SpriteActive[i])
+								continue;
+
+							// Check if sprite is drawn within the cycle
+							std::uint16_t spriteXPosition = ioMemory->Data[VIC_Sprite0CoordinateX + (i * 2)];
+							if (ioMemory->Data[VIC_SpriteCoordinateXMSB] & (1 << i)) spriteXPosition |= 0x100;
+
+							if ((spriteXPosition >= ((m_VideoMemoryLineIndex + 4) * 8)) && (spriteXPosition < ((m_VideoMemoryLineIndex + 5) * 8)))
 							{
-								// Get X position
-								std::uint16_t spriteXPosition = ioMemory->Data[VIC_Sprite0CoordinateX + (i * 2)];
-								if (ioMemory->Data[VIC_SpriteCoordinateXMSB] & (1 << i)) spriteXPosition |= 0x100;
+								m_SpriteStartDelay[i] = spriteXPosition - ((m_VideoMemoryLineIndex + 4) * 8);
+								
+								if (m_SpriteStartDelay[i] == 0)
+									m_SpriteDrawCycle[i] = true;
+							}
 
-								// Start sequencer
+							// Start sequencer
 
-								for (std::uint8_t j = 0; j < 8; j++)
+							for (std::uint8_t j = 0; j < 8; j++)
+							{
+								if (!m_SpriteDrawCycle[i] && (j == m_SpriteStartDelay[i]))
 								{
-									if (((spriteXPosition + m_PixelPointer[i]) == m_XPosition) && (m_PixelPointer[i] < 24))
-									{
-										m_SpriteColorMap[m_XPosition] = m_MOBSequencer[i] & 1 << (23 - m_PixelPointer[i]) ? ioMemory->Data[VIC_ColorSprite0 + i] : 0;
-										m_PixelPointer[i]++;
-									}
-
-									m_XPosition++;
+									m_SpriteDrawCycle[i] = true;
+									m_MOBSequencerPointer[i] = 23;
 								}
 
-								m_XPosition -= 8;
+								if (m_SpriteDrawCycle[i])
+								{
+									std::uint8_t spritePixel = m_MOBSequencer[i] & (1 << (m_MOBSequencerPointer[i]--));
+
+									if (m_MOBSequencerPointer[i] == 0xff)
+									{
+										m_SpriteDrawCycle[i] = false;
+										break;
+									}
+								}
+
+//								if (((spriteXPosition + m_PixelPointer[i]) == m_XPosition) && (m_PixelPointer[i] < 24))
+//								{
+//									m_SpriteColorMap[m_XPosition] = m_MOBSequencer[i] & 1 << (23 - m_PixelPointer[i]) ? ioMemory->Data[VIC_ColorSprite0 + i] : 0;
+//									m_PixelPointer[i]++;
+//								}
+
+//								m_XPosition++;
 							}
+
+//							m_XPosition -= 8;
 						}
 
 						// Main display area
