@@ -129,6 +129,10 @@ namespace nvic
 
 		std::uint16_t m_XPosition{};
 
+		// 4 bits per pixel, 8 pixels per cycle
+		std::uint32_t m_CycleDrawColor{};
+		std::uint16_t m_CycleDrawType{};
+
 		// Sprite data
 		std::array<std::uint8_t, 8> m_MOBDataCounter{};
 		std::array<std::uint8_t, 8> m_MOBDataCounterBase{};
@@ -156,7 +160,7 @@ namespace nvic
 
 		int m_RowAdjust{ 62 };
 		int m_RasterAdjust{};
-		int m_RasterInterruptOffset{ };
+		int m_RasterInterruptOffset{ 1 };
 
 		friend class VICPanel;
 	};
