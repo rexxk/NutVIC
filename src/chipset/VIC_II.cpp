@@ -1130,7 +1130,7 @@ namespace nvic
 										if (pixelOwner == 0xF)
 										{
 											// Sprite-background collision
-											if (!m_Signals.VIC_InterruptLineTriggered && (vicInterruptEnabled & 0x02))
+											if (!m_Signals.VIC_InterruptLineTriggered && (m_Registers.VIC_InterruptMask & 0x02))
 											{
 												vicInterruptRegister |= 0x82;
 												m_Signals.VIC_InterruptLineTriggered = true;
@@ -1139,7 +1139,7 @@ namespace nvic
 										else if (pixelOwner != 0)
 										{
 											// Sprite-sprite collision
-											if (!m_Signals.VIC_InterruptLineTriggered && (vicInterruptEnabled & 0x04))
+											if (!m_Signals.VIC_InterruptLineTriggered && (m_Registers.VIC_InterruptMask & 0x04))
 											{
 												vicInterruptRegister |= 0x84;
 												m_Signals.VIC_InterruptLineTriggered = true;

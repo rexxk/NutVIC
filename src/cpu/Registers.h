@@ -58,6 +58,7 @@ namespace nvic
 		std::uint8_t VIC_RasterInterruptHighByte{};
 		std::uint8_t VIC_RasterInterruptLowByte{};
 		std::uint8_t VIC_RasterInterruptRegister{};
+		std::uint8_t VIC_InterruptMask{};
 
 		std::int8_t RelativeOffset;
 
