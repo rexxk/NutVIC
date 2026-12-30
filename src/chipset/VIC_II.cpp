@@ -26,6 +26,8 @@ constexpr std::uint16_t LowerDisplayRasterLinePAL = 250;
 std::array<std::uint16_t, 2> UpperDisplayLine{ 0x37, 0x33 };
 std::array<std::uint16_t, 2> LowerDisplayLine{ 0xF6, 0xFA };
 
+std::array<std::uint16_t, 2> LeftBorder{ 0x1F, 0x18 };
+std::array<std::uint16_t, 2> RightBorder{ 0x14E, 0x157 };
 
 namespace nvic
 {
@@ -982,7 +984,7 @@ namespace nvic
 									for (auto i = 0; i < 8; i++)
 									{
 										auto pixelValue = gData & (1 << (7 - i));
-										m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[(m_CData[m_VideoMemoryLineIndex] >> 8) & 0x7] : ColorPalette[m_BackgroundColorIndex1];
+//										m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[(m_CData[m_VideoMemoryLineIndex] >> 8) & 0x7] : ColorPalette[m_BackgroundColorIndex1];
 
 										if (pixelValue)
 										{
@@ -1091,11 +1093,11 @@ namespace nvic
 							std::uint16_t spriteXPosition = ioMemory->Data[VIC_Sprite0CoordinateX + (i * 2)];
 							if (ioMemory->Data[VIC_SpriteCoordinateXMSB] & (1 << i)) spriteXPosition |= 0x100;
 
-							if ((spriteXPosition >= ((m_CycleCounter - 11) * 8)) && (spriteXPosition < ((m_CycleCounter - 10) * 8)))
-//							if ((spriteXPosition >= ((m_VideoMemoryLineIndex + 4) * 8)) && (spriteXPosition < ((m_VideoMemoryLineIndex + 5) * 8)))
+//							if ((spriteXPosition >= ((m_CycleCounter - 11) * 8)) && (spriteXPosition < ((m_CycleCounter - 10) * 8)))
+							if ((spriteXPosition >= (LeftBorder[CSEL] + (m_VideoMemoryLineIndex * 8))) && (spriteXPosition < (LeftBorder[CSEL] + ((m_VideoMemoryLineIndex + 1) * 8))))
 							{
-								m_SpriteStartDelay[i] = spriteXPosition - ((m_CycleCounter - 11) * 8);
-//								m_SpriteStartDelay[i] = spriteXPosition - ((m_VideoMemoryLineIndex + 4) * 8);
+//								m_SpriteStartDelay[i] = spriteXPosition - ((m_CycleCounter - 11) * 8);
+								m_SpriteStartDelay[i] = spriteXPosition - LeftBorder[CSEL] - (m_VideoMemoryLineIndex * 8);
 
 //								if (m_SpriteStartDelay[i] == 0)
 //								{
@@ -1165,7 +1167,8 @@ namespace nvic
 						// Draw screen
 						for (auto i = 0; i < 8; i++)
 						{
-							m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[(m_CycleDrawColor >> ((7 - i) * 4) & 0xf)];
+							m_Pixels[LeftBorder[CSEL] + (m_VideoMemoryLineIndex * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[(m_CycleDrawColor >> ((7 - i) * 4) & 0xF)];
+//							m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[(m_CycleDrawColor >> ((7 - i) * 4) & 0xf)];
 //							m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[color1] : ColorPalette[color0];
 						}
 
@@ -1177,8 +1180,9 @@ namespace nvic
 					{
 						for (auto i = 0; i < 8; i++)
 						{
+//							m_Pixels[LeftBorder[CSEL] + (m_VideoMemoryLineIndex * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[m_BorderColorIndex];
 							m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[m_BorderColorIndex];
-//							m_XPosition++;
+//							m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[m_BorderColorIndex];
 						}
 
 						if (m_BadLine)
@@ -1209,7 +1213,7 @@ namespace nvic
 			if (m_VisibleRasterLine && (phase == VICPhase::Phase1))
 			{
 				for (auto i = 0; i < 8; i++)
-					m_Pixels[((m_CycleCounter - 11) * 8) + i + ((m_RasterLine - UpperVisibleRasterLinePAL) * 403)] = ColorPalette[m_BorderColorIndex];
+					m_Pixels[RightBorder[CSEL] + ((m_CycleCounter - 55) * 8) + i + ((m_RasterLine - UpperVisibleRasterLinePAL) * 403)] = ColorPalette[m_BorderColorIndex];
 			}
 		}
 
