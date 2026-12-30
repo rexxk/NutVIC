@@ -903,56 +903,9 @@ namespace nvic
 					{
 						std::uint8_t spriteColor{};
 
-						// Draw the sprites in the cycle range
-						for (std::int8_t i = 7; i >= 0; i--)
-						{
-							if (!m_SpriteActive[i])
-								continue;
+						m_CycleDrawColor = 0;
+						m_CycleDrawType = 0;
 
-							// Check if sprite is drawn within the cycle
-							std::uint16_t spriteXPosition = ioMemory->Data[VIC_Sprite0CoordinateX + (i * 2)];
-							if (ioMemory->Data[VIC_SpriteCoordinateXMSB] & (1 << i)) spriteXPosition |= 0x100;
-
-							if ((spriteXPosition >= ((m_VideoMemoryLineIndex + 4) * 8)) && (spriteXPosition < ((m_VideoMemoryLineIndex + 5) * 8)))
-							{
-								m_SpriteStartDelay[i] = spriteXPosition - ((m_VideoMemoryLineIndex + 4) * 8);
-								
-								if (m_SpriteStartDelay[i] == 0)
-									m_SpriteDrawCycle[i] = true;
-							}
-
-							// Start sequencer
-
-							for (std::uint8_t j = 0; j < 8; j++)
-							{
-								if (!m_SpriteDrawCycle[i] && (j == m_SpriteStartDelay[i]))
-								{
-									m_SpriteDrawCycle[i] = true;
-									m_MOBSequencerPointer[i] = 23;
-								}
-
-								if (m_SpriteDrawCycle[i])
-								{
-									std::uint8_t spritePixel = m_MOBSequencer[i] & (1 << (m_MOBSequencerPointer[i]--));
-
-									if (m_MOBSequencerPointer[i] == 0xff)
-									{
-										m_SpriteDrawCycle[i] = false;
-										break;
-									}
-								}
-
-//								if (((spriteXPosition + m_PixelPointer[i]) == m_XPosition) && (m_PixelPointer[i] < 24))
-//								{
-//									m_SpriteColorMap[m_XPosition] = m_MOBSequencer[i] & 1 << (23 - m_PixelPointer[i]) ? ioMemory->Data[VIC_ColorSprite0 + i] : 0;
-//									m_PixelPointer[i]++;
-//								}
-
-//								m_XPosition++;
-							}
-
-//							m_XPosition -= 8;
-						}
 
 						// Main display area
 						switch (m_ScreenMode)
@@ -976,8 +929,18 @@ namespace nvic
 									auto pixelValue = gData & (1 << (7 - i));
 									m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[color] : ColorPalette[m_BackgroundColorIndex1];
 
-									m_XPosition++;
-									m_Background[i] = (pixelValue == 0);
+									if (pixelValue)
+									{
+										m_CycleDrawColor += (color & 0x0F) << ((7 - i) * 4);
+										m_CycleDrawType += 0xF << ((7 - i) * 4);
+									}
+									else
+									{
+										m_CycleDrawColor += (m_BackgroundColorIndex1 & 0x0F) << ((7 - i) * 4);
+									}
+
+//									m_XPosition++;
+//									m_Background[i] = (pixelValue == 0);
 								}
 
 								break;
@@ -1012,9 +975,9 @@ namespace nvic
 										m_Pixels[location] = ColorPalette[color];
 										m_Pixels[location + 1] = ColorPalette[color];
 
-										m_XPosition += 2;
-										m_Background[i * 2] = (pixelValue < 2);
-										m_Background[(i * 2) + 1] = (pixelValue < 2);
+//										m_XPosition += 2;
+//										m_Background[i * 2] = (pixelValue < 2);
+//										m_Background[(i * 2) + 1] = (pixelValue < 2);
 									}
 								}
 								else
@@ -1024,8 +987,18 @@ namespace nvic
 										auto pixelValue = gData & (1 << (7 - i));
 										m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[(m_CData[m_VideoMemoryLineIndex] >> 8) & 0x7] : ColorPalette[m_BackgroundColorIndex1];
 
-										m_XPosition++;
-										m_Background[i] = (pixelValue == 0);
+//										m_XPosition++;
+//										m_Background[i] = (pixelValue == 0);
+
+										if (pixelValue)
+										{
+											m_CycleDrawColor += ((m_CData[m_VideoMemoryLineIndex] >> 8) & 0x07) << ((7 - i) * 4);
+											m_CycleDrawType += 0xF << ((7 - i) * 4);
+										}
+										else
+										{
+											m_CycleDrawColor += (m_BackgroundColorIndex1 & 0x0F) << ((7 - i) * 4);
+										}
 									}
 								}
 
@@ -1051,8 +1024,19 @@ namespace nvic
 									auto pixelValue = gData & (1 << (7 - i));
 									m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[color1] : ColorPalette[color0];
 
-									m_XPosition++;
-									m_Background[i] = (pixelValue == 0);
+//									m_XPosition++;
+//									m_Background[i] = (pixelValue == 0);
+
+									if (pixelValue)
+									{
+										m_CycleDrawColor += (color1 & 0x0F) << ((7 - i) * 4);
+										m_CycleDrawType += 0xF << ((7 - i) * 4);
+									}
+									else
+									{
+										m_CycleDrawColor += (color0 & 0x0F) << ((7 - i) * 4);
+									}
+
 								}
 
 								break;
@@ -1088,9 +1072,9 @@ namespace nvic
 									m_Pixels[location] = ColorPalette[color];
 									m_Pixels[location + 1] = ColorPalette[color];
 
-									m_XPosition += 2;
-									m_Background[i * 2] = (pixelValue < 2);
-									m_Background[(i * 2) + 1] = (pixelValue < 2);
+//									m_XPosition += 2;
+//									m_Background[i * 2] = (pixelValue < 2);
+//									m_Background[(i * 2) + 1] = (pixelValue < 2);
 								}
 
 								break;
@@ -1103,6 +1087,81 @@ namespace nvic
 							}
 						}
 
+						// Draw the sprites in the cycle range
+						for (std::int8_t i = 7; i >= 0; i--)
+						{
+							if (!m_SpriteActive[i])
+								continue;
+
+							if (m_MOBSequencer[i] == 0)
+								continue;
+
+							// Check if sprite is drawn within the cycle
+							std::uint16_t spriteXPosition = ioMemory->Data[VIC_Sprite0CoordinateX + (i * 2)];
+							if (ioMemory->Data[VIC_SpriteCoordinateXMSB] & (1 << i)) spriteXPosition |= 0x100;
+
+							if ((spriteXPosition >= ((m_VideoMemoryLineIndex + 4) * 8)) && (spriteXPosition < ((m_VideoMemoryLineIndex + 5) * 8)))
+							{
+								m_SpriteStartDelay[i] = spriteXPosition - ((m_VideoMemoryLineIndex + 4) * 8);
+
+								if (m_SpriteStartDelay[i] == 0)
+									m_SpriteDrawCycle[i] = true;
+							}
+
+							// Start sequencer
+
+							for (std::uint8_t j = 0; j < 8; j++)
+							{
+								if (!m_SpriteDrawCycle[i] && (j == m_SpriteStartDelay[i]))
+								{
+									m_SpriteDrawCycle[i] = true;
+									m_MOBSequencerPointer[i] = 23;
+								}
+
+								if (m_SpriteDrawCycle[i])
+								{
+									std::uint8_t spritePixel = (m_MOBSequencer[i] & (1 << (m_MOBSequencerPointer[i]--))) ? 1 : 0;
+
+									if (spritePixel)
+									{
+										std::uint8_t pixelOwner = (m_CycleDrawType >> ((7 - j) * 4)) & 0xF;
+										if (pixelOwner == 0xF)
+										{
+											// Sprite-background collision
+											if (!m_Signals.VIC_InterruptLineTriggered && (vicInterruptEnabled & 0x02))
+											{
+												vicInterruptRegister |= 0x82;
+												m_Signals.VIC_InterruptLineTriggered = true;
+											}
+										}
+										else if (pixelOwner != 0)
+										{
+											// Sprite-sprite collision
+											if (!m_Signals.VIC_InterruptLineTriggered && (vicInterruptEnabled & 0x04))
+											{
+												vicInterruptRegister |= 0x84;
+												m_Signals.VIC_InterruptLineTriggered = true;
+											}
+										}
+
+										m_CycleDrawColor &= ~(0xF << ((7 - j) * 4));
+										m_CycleDrawType &= ~(0xF << ((7 - j) * 4));
+
+										m_CycleDrawColor += ((ioMemory->Data[VIC_ColorSprite0 + i]) & 0x0F) << ((7 - j) * 4);
+										m_CycleDrawType += (i + 1) << ((7 - j) * 4);
+									}
+
+									if (m_MOBSequencerPointer[i] == 0xff)
+									{
+										m_SpriteDrawCycle[i] = false;
+										break;
+									}
+								}
+
+							}
+
+						}
+
 						m_VideoCounter++;
 						m_VideoMemoryLineIndex++;
 
@@ -1112,7 +1171,7 @@ namespace nvic
 						for (auto i = 0; i < 8; i++)
 						{
 							m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[m_BorderColorIndex];
-							m_XPosition++;
+//							m_XPosition++;
 						}
 
 						if (m_BadLine)

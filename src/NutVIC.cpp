@@ -116,7 +116,7 @@ auto main() -> std::uint32_t
 //	nvic::VIC_II vic2{ ioData, chargenROM[0], ram, signals, cpu.GetRegisters() };
 	nvic::VIC_II vic2{ memory, signals, cpu.GetRegisters() };
 	nvic::Keyboard keyboard{ ioData, signals };
-	nvic::Joystick joystick{ ioData, signals, nvic::JoystickPort::Port2 };
+	nvic::Joystick joystick{ ioData, signals, nvic::JoystickPort::Port1 };
 
 	nvic::Datassette tape{ signals };
 
