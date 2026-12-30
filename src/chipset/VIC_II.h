@@ -165,7 +165,7 @@ namespace nvic
 
 		int m_RowAdjust{ 62 };
 		int m_RasterAdjust{};
-		int m_RasterInterruptOffset{ 1 };
+		int m_RasterInterruptOffset{ 0 };
 
 		friend class VICPanel;
 	};
