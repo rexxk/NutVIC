@@ -927,7 +927,7 @@ namespace nvic
 								for (std::uint8_t i = 0; i < 8; i++)
 								{
 									auto pixelValue = gData & (1 << (7 - i));
-									m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[color] : ColorPalette[m_BackgroundColorIndex1];
+//									m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[color] : ColorPalette[m_BackgroundColorIndex1];
 
 									if (pixelValue)
 									{
@@ -1022,7 +1022,7 @@ namespace nvic
 								for (auto i = 0; i < 8; i++)
 								{
 									auto pixelValue = gData & (1 << (7 - i));
-									m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[color1] : ColorPalette[color0];
+//									m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[color1] : ColorPalette[color0];
 
 //									m_XPosition++;
 //									m_Background[i] = (pixelValue == 0);
@@ -1160,6 +1160,13 @@ namespace nvic
 
 							}
 
+						}
+
+						// Draw screen
+						for (auto i = 0; i < 8; i++)
+						{
+							m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[(m_CycleDrawColor >> ((7 - i) * 4) & 0xf)];
+//							m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[color1] : ColorPalette[color0];
 						}
 
 						m_VideoCounter++;
