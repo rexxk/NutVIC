@@ -1109,59 +1109,103 @@ namespace nvic
 								m_SpriteStartDelay[i] = 0xFF;
 
 							// Start sequencer
-
 							for (std::uint8_t j = 0; j < 8; j++)
 							{
-//								if (!m_SpriteDrawCycle[i] && (j == m_SpriteStartDelay[i]))
-								if (j == m_SpriteStartDelay[i])
+								if ((j == m_SpriteStartDelay[i])
 								{
-//									m_SpriteDrawCycle[i] = true;
 									m_MOBSequencerPointer[i] = 23;
 								}
 
-//								if (m_SpriteDrawCycle[i])
 								if (m_MOBSequencerPointer[i] >= 0 && m_MOBSequencerPointer[i] < 24)
 								{
-									std::uint8_t spritePixel = (m_MOBSequencer[i] & (1 << (m_MOBSequencerPointer[i]--))) ? 1 : 0;
-
-									if (spritePixel)
+									if (ioMemory->Data[VIC_SpriteMulticolor] & (1 << i))
 									{
-										std::uint8_t pixelOwner = (m_CycleDrawType >> ((7 - j) * 4)) & 0xF;
-										if (pixelOwner == 0xF)
-										{
-											// Sprite-background collision
-											if (!m_Signals.VIC_InterruptLineTriggered && (m_Registers.VIC_InterruptMask & 0x02))
-											{
-												vicInterruptRegister |= 0x82;
-												m_Signals.VIC_InterruptLineTriggered = true;
-											}
-										}
-										else if (pixelOwner != 0)
-										{
-											// Sprite-sprite collision
-											if (!m_Signals.VIC_InterruptLineTriggered && (m_Registers.VIC_InterruptMask & 0x04))
-											{
-												vicInterruptRegister |= 0x84;
-												m_Signals.VIC_InterruptLineTriggered = true;
-											}
-										}
+										std::uint8_t spritePixel = ((m_MOBSequencer[i] & (1 << (m_MOBSequencerPointer[i]--))) ? 1 : 0) << 1;
+										spritePixel += (m_MOBSequencer[i] & (1 << (m_MOBSequencerPointer[i]--))) ? 1 : 0;
 
-										m_CycleDrawColor &= ~(0xF << ((7 - j) * 4));
-										m_CycleDrawType &= ~(0xF << ((7 - j) * 4));
+										std::uint8_t color{};
 
-										m_CycleDrawColor += ((ioMemory->Data[VIC_ColorSprite0 + i]) & 0x0F) << ((7 - j) * 4);
-										m_CycleDrawType += (i + 1) << ((7 - j) * 4);
+										if (spritePixel)
+										{
+											if (spritePixel == 1) color = ioMemory->Data[VIC_SpriteMulticolor0] & 0xF;
+											if (spritePixel == 2) color = ioMemory->Data[VIC_ColorSprite0 + i] & 0xF;
+											if (spritePixel == 3) color = ioMemory->Data[VIC_SpriteMulticolor1] & 0xF;
+
+											std::uint8_t pixelOwner = (m_CycleDrawType >> ((7 - j) * 4)) & 0xF;
+											if (pixelOwner == 0xF)
+											{
+												// Sprite-background collision
+												if (!m_Signals.VIC_InterruptLineTriggered && (m_Registers.VIC_InterruptMask & 0x02))
+												{
+													vicInterruptRegister |= 0x82;
+													m_Signals.VIC_InterruptLineTriggered = true;
+												}
+											}
+											else if (pixelOwner != 0)
+											{
+												// Sprite-sprite collision
+												if (!m_Signals.VIC_InterruptLineTriggered && (m_Registers.VIC_InterruptMask & 0x04))
+												{
+													vicInterruptRegister |= 0x84;
+													m_Signals.VIC_InterruptLineTriggered = true;
+												}
+											}
+
+											m_CycleDrawColor &= ~(0xF << ((7 - j) * 4));
+											m_CycleDrawType &= ~(0xF << ((7 - j) * 4));
+
+											m_CycleDrawColor += color << ((7 - j) * 4);
+											m_CycleDrawType += (i + 1) << ((7 - j) * 4);
+
+											m_CycleDrawColor &= ~(0xF << ((7 - (j + 1)) * 4));
+											m_CycleDrawType &= ~(0xF << ((7 - (j + 1)) * 4));
+
+											m_CycleDrawColor += color << ((7 - (j + 1)) * 4);
+											m_CycleDrawType += (i + 1) << ((7 - (j + 1)) * 4);
+
+											j++;
+										}
+									}
+									else
+									{
+										std::uint8_t spritePixel = (m_MOBSequencer[i] & (1 << (m_MOBSequencerPointer[i]--))) ? 1 : 0;
+
+										if (spritePixel)
+										{
+											std::uint8_t pixelOwner = (m_CycleDrawType >> ((7 - j) * 4)) & 0xF;
+											if (pixelOwner == 0xF)
+											{
+												// Sprite-background collision
+												if (!m_Signals.VIC_InterruptLineTriggered && (m_Registers.VIC_InterruptMask & 0x02))
+												{
+													vicInterruptRegister |= 0x82;
+													m_Signals.VIC_InterruptLineTriggered = true;
+												}
+											}
+											else if (pixelOwner != 0)
+											{
+												// Sprite-sprite collision
+												if (!m_Signals.VIC_InterruptLineTriggered && (m_Registers.VIC_InterruptMask & 0x04))
+												{
+													vicInterruptRegister |= 0x84;
+													m_Signals.VIC_InterruptLineTriggered = true;
+												}
+											}
+
+											m_CycleDrawColor &= ~(0xF << ((7 - j) * 4));
+											m_CycleDrawType &= ~(0xF << ((7 - j) * 4));
+
+											m_CycleDrawColor += ((ioMemory->Data[VIC_ColorSprite0 + i]) & 0x0F) << ((7 - j) * 4);
+											m_CycleDrawType += (i + 1) << ((7 - j) * 4);
+										}
 									}
 
 									if (m_MOBSequencerPointer[i] == 0xff)
 									{
-//										m_SpriteDrawCycle[i] = false;
 										break;
 									}
 								}
-
 							}
-
 						}
 
 						// Draw screen

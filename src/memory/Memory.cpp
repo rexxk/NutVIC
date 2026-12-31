@@ -88,7 +88,7 @@ namespace nvic
 			if (address == 0x01A)
 			{
 				m_Signals.DataBus & 0x80 ? m_Registers.VIC_InterruptMask |= m_Signals.DataBus : m_Registers.VIC_InterruptMask &= ~m_Signals.DataBus;
-				return;
+//				return;
 			}
 			//			if (address == 0xC00) { m_Signals.CIA_WriteDC00 = true; }
 
