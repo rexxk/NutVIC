@@ -1111,7 +1111,7 @@ namespace nvic
 							// Start sequencer
 							for (std::uint8_t j = 0; j < 8; j++)
 							{
-								if ((j == m_SpriteStartDelay[i])
+								if (j == m_SpriteStartDelay[i])
 								{
 									m_MOBSequencerPointer[i] = 23;
 								}
@@ -1132,6 +1132,7 @@ namespace nvic
 											if (spritePixel == 3) color = ioMemory->Data[VIC_SpriteMulticolor1] & 0xF;
 
 											std::uint8_t pixelOwner = (m_CycleDrawType >> ((7 - j) * 4)) & 0xF;
+
 											if (pixelOwner == 0xF)
 											{
 												// Sprite-background collision
