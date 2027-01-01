@@ -127,8 +127,6 @@ namespace nvic
 		std::uint8_t m_RowCounter{};
 		std::uint8_t m_VideoMemoryLineIndex{};
 
-		std::uint16_t m_XPosition{};
-
 		// 4 bits per pixel, 8 pixels per cycle
 		std::uint32_t m_CycleDrawColor{};
 		std::uint32_t m_CycleDrawType{};
@@ -138,15 +136,11 @@ namespace nvic
 		std::array<std::uint8_t, 8> m_MOBDataCounterBase{};
 		std::array<std::uint32_t, 8> m_MOBSequencer{};
 		std::array<std::uint8_t, 8> m_MOBSequencerPointer{};
-		// Sprite starts draw in this cycle?
-		std::array<bool, 8> m_SpriteDrawCycle{ false };
 		// Sprite pixel delay until sequence start
 		std::array<std::uint8_t, 8> m_SpriteStartDelay{};
 		std::array<bool, 8> m_YExpansion{ false };
 		std::array<bool, 8> m_SpriteActive{ false };
 		std::array<std::uint8_t, 8> m_PData{};
-		std::array<std::uint8_t, 8> m_PixelPointer{};
-		std::array<std::uint8_t, 408> m_SpriteColorMap{};
 
 		std::uint16_t m_CAddress{};
 		std::uint16_t m_GAddress{};

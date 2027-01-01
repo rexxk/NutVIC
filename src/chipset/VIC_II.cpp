@@ -120,21 +120,23 @@ namespace nvic
 		m_RasterInterruptLine = (m_Registers.VIC_RasterInterruptHighByte << 8) + m_Registers.VIC_RasterInterruptLowByte;
 
 		// Trigger raster interrupt if 
-		if ((m_Signals.VIC_RasterInterruptTrigger) && (m_RasterInterruptLine == m_RasterLine) && !m_Signals.VIC_InterruptLineTriggered && (vicInterruptEnabled & 0x01))
-		{
-			vicInterruptRegister |= 0x81;
-			m_Signals.VIC_InterruptLineTriggered = true;
-		}
-
-		m_Signals.VIC_RasterInterruptTrigger = false;
+//		if ((m_Signals.VIC_RasterInterruptTrigger) && (m_RasterInterruptLine == m_RasterLine) && !m_Signals.VIC_InterruptLineTriggered && (vicInterruptEnabled & 0x01))
+//		{
+//			vicInterruptRegister |= 0x81;
+//			m_Signals.VIC_InterruptLineTriggered = true;
+//		}
+//
+//		m_Signals.VIC_RasterInterruptTrigger = false;
 
 		// Act according to cycle
 
 		if (phase == VICPhase::Phase1)
+		{
 			m_CycleCounter++;
 
-		if (m_CycleCounter > 62)
-			m_CycleCounter = 0;
+			if (m_CycleCounter > 62)
+				m_CycleCounter = 0;
+		}
 
 		// Do cycle specific work
 		if (m_CycleCounter == 0)
@@ -146,16 +148,6 @@ namespace nvic
 				{
 					m_VideoCounterBase = 0;
 				}
-
-				m_XPosition = 0;
-
-				for (auto i = 0; i < 8; i++)
-				{
-					m_SpriteDrawCycle[i] = false;
-					m_PixelPointer[i] = 0;
-				}
-
-				std::memset(m_SpriteColorMap.data(), 0, 408);
 
 				// Is it a visible line?
 				if (m_RasterLine >= UpperVisibleRasterLinePAL && m_RasterLine <= LowerVisibleRasterLinePAL)
@@ -188,6 +180,11 @@ namespace nvic
 				m_Memory.Read();
 
 				m_PData[3] = m_Signals.DataBus;
+
+				if (m_SpriteActive[3])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
 			}
 
 			// Sprite 3 DMA
@@ -217,10 +214,9 @@ namespace nvic
 					m_Memory.Read();
 
 					m_MOBSequencer[3] |= m_Signals.DataBus << 8;
-				}
 
-				if (m_SpriteActive[5])
 					m_Signals.Control &= ~Signal_BusAvailable;
+				}
 			}
 
 			if (phase == VICPhase::Phase2 && m_SpriteActive[3])
@@ -254,6 +250,11 @@ namespace nvic
 				m_Memory.Read();
 
 				m_PData[4] = m_Signals.DataBus;
+
+				if (m_SpriteActive[4])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
 			}
 
 			// Sprite 4 DMA
@@ -283,10 +284,9 @@ namespace nvic
 					m_Memory.Read();
 
 					m_MOBSequencer[4] |= m_Signals.DataBus << 8;
-				}
 
-				if (m_SpriteActive[6])
 					m_Signals.Control &= ~Signal_BusAvailable;
+				}
 			}
 
 			if (phase == VICPhase::Phase2 && m_SpriteActive[4])
@@ -299,11 +299,6 @@ namespace nvic
 				m_Memory.Read();
 
 				m_MOBSequencer[4] |= m_Signals.DataBus;
-
-				if (m_SpriteActive[5])
-					m_Signals.Control &= ~Signal_BusAvailable;
-				else
-					m_Signals.Control |= Signal_BusAvailable;
 			}
 		}
 		else if (m_CycleCounter == 4)
@@ -320,6 +315,11 @@ namespace nvic
 				m_Memory.Read();
 
 				m_PData[5] = m_Signals.DataBus;
+
+				if (m_SpriteActive[5])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
 			}
 
 			// Sprite 5 DMA
@@ -349,10 +349,9 @@ namespace nvic
 					m_Memory.Read();
 
 					m_MOBSequencer[5] |= m_Signals.DataBus << 8;
-				}
 
-				if (m_SpriteActive[7])
 					m_Signals.Control &= ~Signal_BusAvailable;
+				}
 			}
 
 			if (phase == VICPhase::Phase2 && m_SpriteActive[5])
@@ -365,11 +364,6 @@ namespace nvic
 				m_Memory.Read();
 
 				m_MOBSequencer[5] |= m_Signals.DataBus;
-
-				if (m_SpriteActive[6])
-					m_Signals.Control &= ~Signal_BusAvailable;
-				else
-					m_Signals.Control |= Signal_BusAvailable;
 			}
 		}
 		else if (m_CycleCounter == 6)
@@ -386,6 +380,11 @@ namespace nvic
 				m_Memory.Read();
 
 				m_PData[6] = m_Signals.DataBus;
+
+				if (m_SpriteActive[6])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
 			}
 
 			// Sprite 6 DMA
@@ -415,6 +414,8 @@ namespace nvic
 					m_Memory.Read();
 
 					m_MOBSequencer[6] |= m_Signals.DataBus << 8;
+
+					m_Signals.Control &= ~Signal_BusAvailable;
 				}
 			}
 
@@ -428,11 +429,6 @@ namespace nvic
 				m_Memory.Read();
 
 				m_MOBSequencer[6] |= m_Signals.DataBus;
-
-				if (m_SpriteActive[7])
-					m_Signals.Control &= ~Signal_BusAvailable;
-				else
-					m_Signals.Control |= Signal_BusAvailable;
 			}
 		}
 		else if (m_CycleCounter == 8)
@@ -449,6 +445,11 @@ namespace nvic
 				m_Memory.Read();
 
 				m_PData[7] = m_Signals.DataBus;
+
+				if (m_SpriteActive[7])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
 			}
 
 			// Sprite 7 DMA
@@ -478,6 +479,8 @@ namespace nvic
 					m_Memory.Read();
 
 					m_MOBSequencer[7] |= m_Signals.DataBus << 8;
+
+					m_Signals.Control &= ~Signal_BusAvailable;
 				}
 			}
 
@@ -614,8 +617,10 @@ namespace nvic
 //						m_SpriteActive[i] = false;
 				}
 
-				if (m_SpriteActive[0])
-					m_Signals.Control &= ~Signal_BusAvailable;
+//				if (m_SpriteActive[0])
+//					m_Signals.Control &= ~Signal_BusAvailable;
+//				else
+//					m_Signals.Control |= Signal_BusAvailable;
 			}
 		}
 		else if (m_CycleCounter == 55)
@@ -654,8 +659,10 @@ namespace nvic
 		{
 			if (phase == VICPhase::Phase1)
 			{
-				if (m_SpriteActive[1])
-					m_Signals.Control &= ~Signal_BusAvailable;
+//				if (m_SpriteActive[1])
+//					m_Signals.Control &= ~Signal_BusAvailable;
+//				else
+//					m_Signals.Control |= Signal_BusAvailable;
 			}
 		}
 		else if (m_CycleCounter == 57)
@@ -686,6 +693,11 @@ namespace nvic
 				m_Memory.Read();
 
 				m_PData[0] = m_Signals.DataBus;
+
+				if (m_SpriteActive[0])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
 			}
 			// Sprite 0 DMA
 			if (phase == VICPhase::Phase2 && m_SpriteActive[0])
@@ -717,10 +729,9 @@ namespace nvic
 					m_Memory.Read();
 
 					m_MOBSequencer[0] |= m_Signals.DataBus << 8;
-				}
 
-				if (m_SpriteActive[2])
 					m_Signals.Control &= ~Signal_BusAvailable;
+				}
 			}
 
 			if (phase == VICPhase::Phase2 && m_SpriteActive[0])
@@ -739,7 +750,6 @@ namespace nvic
 				else
 					m_Signals.Control |= Signal_BusAvailable;
 			}
-
 		}
 		else if (m_CycleCounter == 59)
 		{
@@ -755,6 +765,11 @@ namespace nvic
 				m_Memory.Read();
 
 				m_PData[1] = m_Signals.DataBus;
+
+				if (m_SpriteActive[1])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
 			}
 
 			// Sprite 1 DMA
@@ -784,10 +799,9 @@ namespace nvic
 					m_Memory.Read();
 
 					m_MOBSequencer[1] |= m_Signals.DataBus << 8;
-				}
 
-				if (m_SpriteActive[3])
 					m_Signals.Control &= ~Signal_BusAvailable;
+				}
 			}
 
 			if (phase == VICPhase::Phase2 && m_SpriteActive[1])
@@ -821,6 +835,11 @@ namespace nvic
 				m_Memory.Read();
 
 				m_PData[2] = m_Signals.DataBus;
+
+				if (m_SpriteActive[2])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
 			}
 
 			// Sprite 2 DMA
@@ -858,10 +877,9 @@ namespace nvic
 					m_Memory.Read();
 
 					m_MOBSequencer[2] |= m_Signals.DataBus << 8;
-				}
 
-				if (m_SpriteActive[4])
 					m_Signals.Control &= ~Signal_BusAvailable;
+				}
 			}
 
 			if (phase == VICPhase::Phase2 && m_SpriteActive[2])
@@ -891,7 +909,6 @@ namespace nvic
 				for (auto i = 0; i < 8; i++)
 				{
 					m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = ColorPalette[m_BorderColorIndex];
-					m_XPosition++;
 				}
 			}
 		}
