@@ -706,9 +706,6 @@ namespace nvic
 				m_SAddress |= m_MOBDataCounter[0]++ & 0x3F;
 				m_SAddress += BankAddress[m_RAMSelect];
 
-				// 0000 0000 1100 0011
-				// 0011 0000 1100 0000
-
 				m_Signals.AddressBus = m_SAddress;
 				m_Memory.Read();
 
@@ -943,18 +940,19 @@ namespace nvic
 								std::uint8_t gData = m_Signals.DataBus;
 
 								// Draw character for the current raster line
-								for (std::uint8_t i = 0; i < 8; i++)
+//								for (std::uint8_t i = 0; i < 8; i++)
+								for (std::int8_t i = 7; i >= 0; i--)
 								{
-									auto pixelValue = gData & (1 << (7 - i));
+									auto pixelValue = gData & (1 << i);
 
 									if (pixelValue)
 									{
-										m_CycleDrawColor += (color & 0x0F) << ((7 - i) * 4);
-										m_CycleDrawType += 0xF << ((7 - i) * 4);
+										m_CycleDrawColor += (color & 0x0F) << (i * 4);
+										m_CycleDrawType += 0xF << (i * 4);
 									}
 									else
 									{
-										m_CycleDrawColor += (m_BackgroundColorIndex1 & 0x0F) << ((7 - i) * 4);
+										m_CycleDrawColor += (m_BackgroundColorIndex1 & 0x0F) << (i * 4);
 									}
 								}
 
@@ -977,40 +975,42 @@ namespace nvic
 								// Do multicolor?
 								if (m_CData[m_VideoMemoryLineIndex] & 0x800)
 								{
-									for (auto i = 0; i < 4; i++)
+//									for (auto i = 0; i < 4; i++)
+									for (std::int8_t i = 3; i >= 0; i--)
 									{
-										auto pixelValue = (gData >> ((3 - i) * 2)) & 0x03;
+										auto pixelValue = (gData >> (i * 2)) & 0x03;
 
 										if (pixelValue == 0) color = m_BackgroundColorIndex1;
 										if (pixelValue == 1) color = m_BackgroundColorIndex2;
 										if (pixelValue == 2) color = m_BackgroundColorIndex3;
 										if (pixelValue == 3) color = (m_CData[m_VideoMemoryLineIndex] >> 8) & 0x7;
 
-										m_CycleDrawColor += color << (((3 - i) * 2) * 4);
-										m_CycleDrawColor += color << ((((3 - i) * 2) + 1) * 4);
+										m_CycleDrawColor += color << ((i * 2) * 4);
+										m_CycleDrawColor += color << (((i * 2) + 1) * 4);
 
 										if (pixelValue > 1)
 										{
-											m_CycleDrawType += 0xF << (((3 - i) * 2) * 4);
-											m_CycleDrawType += 0xF << ((((3 - i) * 2) + 1) * 4);
+											m_CycleDrawType += 0xF << ((i * 2) * 4);
+											m_CycleDrawType += 0xF << (((i * 2) + 1) * 4);
 										}
 									}
 								}
 								else
 								{
-									for (auto i = 0; i < 8; i++)
+//									for (auto i = 0; i < 8; i++)
+									for (std::int8_t i = 7; i >= 0; i--)
 									{
-										auto pixelValue = gData & (1 << (7 - i));
+										auto pixelValue = gData & (1 << i);
 //										m_Pixels[((m_CycleCounter - 11) * 8) + i + (m_RasterLine - UpperVisibleRasterLinePAL) * 403] = pixelValue ? ColorPalette[(m_CData[m_VideoMemoryLineIndex] >> 8) & 0x7] : ColorPalette[m_BackgroundColorIndex1];
 
 										if (pixelValue)
 										{
-											m_CycleDrawColor += ((m_CData[m_VideoMemoryLineIndex] >> 8) & 0x07) << ((7 - i) * 4);
-											m_CycleDrawType += 0xF << ((7 - i) * 4);
+											m_CycleDrawColor += ((m_CData[m_VideoMemoryLineIndex] >> 8) & 0x07) << (i * 4);
+											m_CycleDrawType += 0xF << (i * 4);
 										}
 										else
 										{
-											m_CycleDrawColor += (m_BackgroundColorIndex1 & 0x0F) << ((7 - i) * 4);
+											m_CycleDrawColor += (m_BackgroundColorIndex1 & 0x0F) << (i * 4);
 										}
 									}
 								}
@@ -1032,18 +1032,19 @@ namespace nvic
 								std::uint8_t color1 = (m_CData[m_VideoMemoryLineIndex] >> 4) & 0x0F;
 								std::uint8_t color0 = (m_CData[m_VideoMemoryLineIndex] >> 0) & 0x0F;
 
-								for (auto i = 0; i < 8; i++)
+								for (std::int8_t i = 7; i >= 0; i--)
+//								for (auto i = 0; i < 8; i++)
 								{
-									auto pixelValue = gData & (1 << (7 - i));
+									auto pixelValue = gData & (1 << i);
 
 									if (pixelValue)
 									{
-										m_CycleDrawColor += (color1 & 0x0F) << ((7 - i) * 4);
-										m_CycleDrawType += 0xF << ((7 - i) * 4);
+										m_CycleDrawColor += (color1 & 0x0F) << (i * 4);
+										m_CycleDrawType += 0xF << (i * 4);
 									}
 									else
 									{
-										m_CycleDrawColor += (color0 & 0x0F) << ((7 - i) * 4);
+										m_CycleDrawColor += (color0 & 0x0F) << (i * 4);
 									}
 
 								}
@@ -1068,22 +1069,23 @@ namespace nvic
 								std::uint8_t gData = m_Signals.DataBus;
 
 								// Draw character for the current raster line
-								for (std::uint8_t i = 0; i < 4; i++)
+//								for (std::uint8_t i = 0; i < 4; i++)
+								for (std::int8_t i = 3; i >= 0; i--)
 								{
-									auto pixelValue = (gData >> ((3 - i) * 2)) & 0x03;
+									auto pixelValue = (gData >> (i * 2)) & 0x03;
 
 									if (pixelValue == 0) color = m_BackgroundColorIndex1;
 									if (pixelValue == 1) color = color01;
 									if (pixelValue == 2) color = color10;
 									if (pixelValue == 3) color = color11;
 
-									m_CycleDrawColor += color << (((3 - i) * 2) * 4);
-									m_CycleDrawColor += color << ((((3 - i) * 2) + 1) * 4);
+									m_CycleDrawColor += color << ((i * 2) * 4);
+									m_CycleDrawColor += color << (((i * 2) + 1) * 4);
 
 									if (pixelValue > 1)
 									{
-										m_CycleDrawType += 0xF << (((3 - i) * 2) * 4);
-										m_CycleDrawType += 0xF << ((((3 - i) * 2) + 1) * 4);
+										m_CycleDrawType += 0xF << ((i * 2) * 4);
+										m_CycleDrawType += 0xF << (((i * 2) + 1) * 4);
 									}
 								}
 
