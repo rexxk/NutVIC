@@ -136,6 +136,7 @@ namespace nvic
 		std::array<std::uint8_t, 8> m_MOBDataCounterBase{};
 		std::array<std::uint32_t, 8> m_MOBSequencer{};
 		std::array<std::uint8_t, 8> m_MOBSequencerPointer{};
+		std::array<std::uint8_t, 8> m_ActiveSpritePixel{};
 		// Sprite pixel delay until sequence start
 		std::array<std::uint8_t, 8> m_SpriteStartDelay{};
 		std::array<bool, 8> m_YExpansion{ false };

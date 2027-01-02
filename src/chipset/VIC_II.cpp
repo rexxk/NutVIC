@@ -188,7 +188,7 @@ namespace nvic
 			}
 
 			// Sprite 3 DMA
-			if (phase == VICPhase::Phase2 && m_SpriteActive[3])
+			if ((phase == VICPhase::Phase2) && m_SpriteActive[3])
 			{
 				m_SAddress = m_PData[3] << 6;
 				m_SAddress |= m_MOBDataCounter[3]++ & 0x3F;
@@ -219,7 +219,7 @@ namespace nvic
 				}
 			}
 
-			if (phase == VICPhase::Phase2 && m_SpriteActive[3])
+			if ((phase == VICPhase::Phase2) && m_SpriteActive[3])
 			{
 				m_SAddress = m_PData[3] << 6;
 				m_SAddress |= m_MOBDataCounter[3]++ & 0x3F;
@@ -258,7 +258,7 @@ namespace nvic
 			}
 
 			// Sprite 4 DMA
-			if (phase == VICPhase::Phase2 && m_SpriteActive[4])
+			if ((phase == VICPhase::Phase2) && m_SpriteActive[4])
 			{
 				m_SAddress = m_PData[4] << 6;
 				m_SAddress |= m_MOBDataCounter[4]++ & 0x3F;
@@ -289,7 +289,7 @@ namespace nvic
 				}
 			}
 
-			if (phase == VICPhase::Phase2 && m_SpriteActive[4])
+			if ((phase == VICPhase::Phase2) && m_SpriteActive[4])
 			{
 				m_SAddress = m_PData[4] << 6;
 				m_SAddress |= m_MOBDataCounter[4]++ & 0x3F;
@@ -299,6 +299,11 @@ namespace nvic
 				m_Memory.Read();
 
 				m_MOBSequencer[4] |= m_Signals.DataBus;
+
+				if (m_SpriteActive[5])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
 			}
 		}
 		else if (m_CycleCounter == 4)
@@ -354,7 +359,7 @@ namespace nvic
 				}
 			}
 
-			if (phase == VICPhase::Phase2 && m_SpriteActive[5])
+			if ((phase == VICPhase::Phase2) && m_SpriteActive[5])
 			{
 				m_SAddress = m_PData[5] << 6;
 				m_SAddress |= m_MOBDataCounter[5]++ & 0x3F;
@@ -364,6 +369,11 @@ namespace nvic
 				m_Memory.Read();
 
 				m_MOBSequencer[5] |= m_Signals.DataBus;
+
+				if (m_SpriteActive[6])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
 			}
 		}
 		else if (m_CycleCounter == 6)
@@ -388,7 +398,7 @@ namespace nvic
 			}
 
 			// Sprite 6 DMA
-			if (phase == VICPhase::Phase2)
+			if ((phase == VICPhase::Phase2) && m_SpriteActive[6])
 			{
 				m_SAddress = m_PData[6] << 6;
 				m_SAddress |= m_MOBDataCounter[6]++ & 0x3F;
@@ -419,7 +429,7 @@ namespace nvic
 				}
 			}
 
-			if (phase == VICPhase::Phase2 && m_SpriteActive[6])
+			if ((phase == VICPhase::Phase2) && m_SpriteActive[6])
 			{
 				m_SAddress = m_PData[6] << 6;
 				m_SAddress |= m_MOBDataCounter[6]++ & 0x3F;
@@ -429,6 +439,11 @@ namespace nvic
 				m_Memory.Read();
 
 				m_MOBSequencer[6] |= m_Signals.DataBus;
+
+				if (m_SpriteActive[7])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
 			}
 		}
 		else if (m_CycleCounter == 8)
@@ -453,7 +468,7 @@ namespace nvic
 			}
 
 			// Sprite 7 DMA
-			if (phase == VICPhase::Phase2)
+			if ((phase == VICPhase::Phase2) && m_SpriteActive[7])
 			{
 				m_SAddress = m_PData[7] << 6;
 				m_SAddress |= m_MOBDataCounter[7]++ & 0x3F;
@@ -484,7 +499,7 @@ namespace nvic
 				}
 			}
 
-			if (phase == VICPhase::Phase2 && m_SpriteActive[7])
+			if ((phase == VICPhase::Phase2) && m_SpriteActive[7])
 			{
 				m_SAddress = m_PData[7] << 6;
 				m_SAddress |= m_MOBDataCounter[7]++ & 0x3F;
@@ -617,10 +632,10 @@ namespace nvic
 //						m_SpriteActive[i] = false;
 				}
 
-//				if (m_SpriteActive[0])
-//					m_Signals.Control &= ~Signal_BusAvailable;
-//				else
-//					m_Signals.Control |= Signal_BusAvailable;
+				if (m_SpriteActive[0])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
 			}
 		}
 		else if (m_CycleCounter == 55)
@@ -659,10 +674,10 @@ namespace nvic
 		{
 			if (phase == VICPhase::Phase1)
 			{
-//				if (m_SpriteActive[1])
-//					m_Signals.Control &= ~Signal_BusAvailable;
-//				else
-//					m_Signals.Control |= Signal_BusAvailable;
+				if (m_SpriteActive[0])
+					m_Signals.Control &= ~Signal_BusAvailable;
+				else
+					m_Signals.Control |= Signal_BusAvailable;
 			}
 		}
 		else if (m_CycleCounter == 57)
@@ -700,7 +715,7 @@ namespace nvic
 					m_Signals.Control |= Signal_BusAvailable;
 			}
 			// Sprite 0 DMA
-			if (phase == VICPhase::Phase2 && m_SpriteActive[0])
+			if ((phase == VICPhase::Phase2) && m_SpriteActive[0])
 			{
 				m_SAddress = m_PData[0] << 6;
 				m_SAddress |= m_MOBDataCounter[0]++ & 0x3F;
@@ -731,7 +746,7 @@ namespace nvic
 				}
 			}
 
-			if (phase == VICPhase::Phase2 && m_SpriteActive[0])
+			if ((phase == VICPhase::Phase2) && m_SpriteActive[0])
 			{
 				m_SAddress = m_PData[0] << 6;
 				m_SAddress |= m_MOBDataCounter[0]++ & 0x3F;
@@ -770,7 +785,7 @@ namespace nvic
 			}
 
 			// Sprite 1 DMA
-			if (phase == VICPhase::Phase2 && m_SpriteActive[1])
+			if ((phase == VICPhase::Phase2) && m_SpriteActive[1])
 			{
 				m_SAddress = m_PData[1] << 6;
 				m_SAddress |= m_MOBDataCounter[1] & 0x3F;
@@ -801,7 +816,7 @@ namespace nvic
 				}
 			}
 
-			if (phase == VICPhase::Phase2 && m_SpriteActive[1])
+			if ((phase == VICPhase::Phase2) && m_SpriteActive[1])
 			{
 				m_SAddress = m_PData[1] << 6;
 				m_SAddress |= m_MOBDataCounter[1]++ & 0x3F;
@@ -840,7 +855,7 @@ namespace nvic
 			}
 
 			// Sprite 2 DMA
-			if (phase == VICPhase::Phase2 && m_SpriteActive[2])
+			if ((phase == VICPhase::Phase2) && m_SpriteActive[2])
 			{
 				m_SAddress = m_PData[2] << 6;
 				m_SAddress |= m_MOBDataCounter[2] & 0x3F;
@@ -879,7 +894,7 @@ namespace nvic
 				}
 			}
 
-			if (phase == VICPhase::Phase2 && m_SpriteActive[2])
+			if ((phase == VICPhase::Phase2) && m_SpriteActive[2])
 			{
 				m_SAddress = m_PData[2] << 6;
 				m_SAddress |= m_MOBDataCounter[2]++ & 0x3F;
@@ -1112,20 +1127,15 @@ namespace nvic
 							std::uint16_t spriteXPosition = ioMemory->Data[VIC_Sprite0CoordinateX + (i * 2)];
 							if (ioMemory->Data[VIC_SpriteCoordinateXMSB] & (1 << i)) spriteXPosition |= 0x100;
 
-//							if ((spriteXPosition >= ((m_CycleCounter - 11) * 8)) && (spriteXPosition < ((m_CycleCounter - 10) * 8)))
 							if ((spriteXPosition >= (LeftBorder[CSEL] + (m_VideoMemoryLineIndex * 8))) && (spriteXPosition < (LeftBorder[CSEL] + ((m_VideoMemoryLineIndex + 1) * 8))))
 							{
-//								m_SpriteStartDelay[i] = spriteXPosition - ((m_CycleCounter - 11) * 8);
 								m_SpriteStartDelay[i] = spriteXPosition - (LeftBorder[CSEL] + (static_cast<std::uint16_t>(m_VideoMemoryLineIndex) * 8));
-
-//								if (m_SpriteStartDelay[i] == 0)
-//								{
-//									m_SpriteDrawCycle[i] = true;
-//									m_MOBSequencerPointer[i] = 23;
-//								}
 							}
 							else
 								m_SpriteStartDelay[i] = 0xFF;
+
+							if ((m_SpriteStartDelay[i] == 0xFF) && (m_MOBSequencerPointer[i] == 0xFF))
+								continue;
 
 							// Start sequencer
 							for (std::int8_t j = 7; j >= 0; j--)
@@ -1136,58 +1146,68 @@ namespace nvic
 									m_SpriteStartDelay[i] = 0xFF;
 								}
 
-								if (m_MOBSequencerPointer[i] >= 0 && m_MOBSequencerPointer[i] < 24)
+//								if (m_MOBSequencerPointer[i] >= 0 && m_MOBSequencerPointer[i] < 24)
+								if (m_MOBSequencerPointer[i] != 0xFF)
 								{
-									if (ioMemory->Data[VIC_SpriteMulticolor] & (1 << i))
-									{
-										std::uint8_t spritePixel = ((m_MOBSequencer[i] & (1 << (m_MOBSequencerPointer[i]--))) ? 1 : 0) << 1;
-										spritePixel += (m_MOBSequencer[i] & (1 << (m_MOBSequencerPointer[i]--))) ? 1 : 0;
-
-										std::uint8_t color{};
-
-										if (spritePixel)
-										{
-											if (spritePixel == 1) color = ioMemory->Data[VIC_SpriteMulticolor0] & 0xF;
-											if (spritePixel == 2) color = ioMemory->Data[VIC_ColorSprite0 + i] & 0xF;
-											if (spritePixel == 3) color = ioMemory->Data[VIC_SpriteMulticolor1] & 0xF;
-
-											std::uint8_t pixelOwner = (m_CycleDrawType >> (j * 4)) & 0xF;
-
-											if (pixelOwner == 0xF)
-											{
-												// Sprite-background collision
-												if (!m_Signals.VIC_InterruptLineTriggered && (m_Registers.VIC_InterruptMask & 0x02))
-												{
-													vicInterruptRegister |= 0x82;
-													m_Signals.VIC_InterruptLineTriggered = true;
-												}
-											}
-											else if (pixelOwner != 0)
-											{
-												// Sprite-sprite collision
-												if (!m_Signals.VIC_InterruptLineTriggered && (m_Registers.VIC_InterruptMask & 0x04))
-												{
-													vicInterruptRegister |= 0x84;
-													m_Signals.VIC_InterruptLineTriggered = true;
-												}
-											}
-
-											m_CycleDrawColor &= ~(0xF << (j * 4));
-											m_CycleDrawType &= ~(0xF << (j * 4));
-
-											m_CycleDrawColor += color << (j * 4);
-											m_CycleDrawType += (i + 1) << (j * 4);
-
-											m_CycleDrawColor &= ~(0xF << ((j - 1) * 4));
-											m_CycleDrawType &= ~(0xF << ((j - 1) * 4));
-
-											m_CycleDrawColor += color << ((j - 1) * 4);
-											m_CycleDrawType += (i + 1) << ((j - 1) * 4);
-
-											j--;
-										}
-									}
-									else
+//									if (ioMemory->Data[VIC_SpriteMulticolor] & (1 << i))
+//									{
+//										std::uint8_t spritePixel{};
+//
+////										if ((j == 7) && (m_MOBSequencerPointer[i] & 0x1))
+////											spritePixel = m_ActiveSpritePixel[i];
+////										else
+////										{
+//											spritePixel = ((m_MOBSequencer[i] & (1 << (m_MOBSequencerPointer[i]--))) ? 1 : 0) << 1;
+//											spritePixel += (m_MOBSequencer[i] & (1 << (m_MOBSequencerPointer[i]--))) ? 1 : 0;
+////										}
+//
+////										m_ActiveSpritePixel[i] = spritePixel;
+//
+//										std::uint8_t color{};
+//
+//										if (spritePixel)
+//										{
+//											if (spritePixel == 1) color = ioMemory->Data[VIC_SpriteMulticolor0] & 0xF;
+//											if (spritePixel == 2) color = ioMemory->Data[VIC_ColorSprite0 + i] & 0xF;
+//											if (spritePixel == 3) color = ioMemory->Data[VIC_SpriteMulticolor1] & 0xF;
+//
+//											std::uint8_t pixelOwner = (m_CycleDrawType >> (j * 4)) & 0xF;
+//
+//											if (pixelOwner == 0xF)
+//											{
+//												// Sprite-background collision
+//												if (!m_Signals.VIC_InterruptLineTriggered && (m_Registers.VIC_InterruptMask & 0x02))
+//												{
+//													vicInterruptRegister |= 0x82;
+//													m_Signals.VIC_InterruptLineTriggered = true;
+//												}
+//											}
+//											else if (pixelOwner != 0)
+//											{
+//												// Sprite-sprite collision
+//												if (!m_Signals.VIC_InterruptLineTriggered && (m_Registers.VIC_InterruptMask & 0x04))
+//												{
+//													vicInterruptRegister |= 0x84;
+//													m_Signals.VIC_InterruptLineTriggered = true;
+//												}
+//											}
+//
+//											m_CycleDrawColor &= ~(0xF << (j * 4));
+//											m_CycleDrawType &= ~(0xF << (j * 4));
+//
+//											m_CycleDrawColor += color << (j * 4);
+//											m_CycleDrawType += (i + 1) << (j * 4);
+//
+//											m_CycleDrawColor &= ~(0xF << ((j - 1) * 4));
+//											m_CycleDrawType &= ~(0xF << ((j - 1) * 4));
+//
+//											m_CycleDrawColor += color << ((j - 1) * 4);
+//											m_CycleDrawType += (i + 1) << ((j - 1) * 4);
+//
+//											j--;
+//										}
+//									}
+//									else
 									{
 										std::uint8_t spritePixel = (m_MOBSequencer[i] & (1 << (m_MOBSequencerPointer[i]--))) ? 1 : 0;
 
